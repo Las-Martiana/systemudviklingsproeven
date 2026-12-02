@@ -26,10 +26,12 @@ namespace systemudvikling
             #region Repositories og Services
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
+			builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
+			builder.Services.AddScoped<IIngredientService, IngredientService>();
 
-            #endregion
+			#endregion
 
-            var app = builder.Build();
+			var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
