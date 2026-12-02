@@ -1,7 +1,27 @@
 ﻿@page "/"
+@using systemudvikling.Services;
+@inject IUserService IUserService
 
 <PageTitle>Home</PageTitle>
 
 <h1>Hello, world!</h1>
 
 Welcome to your new app.
+
+@if(data == null)
+{
+    <p>Det er null</p>
+}
+else 
+{
+    <p>@data</p>
+}
+
+@code {
+    private string? data;
+
+    protected override async Task OnInitializedAsync()
+    {
+        data = await IUserService.GetTest();
+    }
+}
