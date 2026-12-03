@@ -32,7 +32,7 @@ namespace systemudvikling
                 .AddInteractiveServerRenderMode();
 
             app.Run();
-            // Hej hej
+
         }
     }
 }
