@@ -1,7 +1,37 @@
 ﻿@page "/"
+@using systemudvikling.Services;
+@using systemudvikling.Models;
+@inject IUserService IUserService
+@inject IIngredientService IIngredientService;
 
 <PageTitle>Home</PageTitle>
 
 <h1>Hello, world!</h1>
 
 Welcome to your new app.
+
+@if(data == null)
+{
+    <p>Det er null</p>
+}
+else 
+{
+    <p>@data</p>
+    <ul>
+        @foreach (Ingredient i in ingredients)
+        {
+            <li>@i.Id – @i.Name – @i.Amount (unit_id @i.UnitId) – alkohol: @i.ContainsAlcohol</li>
+        }
+    </ul>
+}
+
+@code {
+    private string? data;
+    private List<Ingredient>? ingredients;
+
+    protected override async Task OnInitializedAsync()
+    {
+        data = await IUserService.GetTest();
+        ingredients = await IIngredientService.GetAll();
+    }
+}

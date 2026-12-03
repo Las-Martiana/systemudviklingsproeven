@@ -1,4 +1,8 @@
 using systemudvikling.Components;
+using systemudvikling.Repositories;
+using systemudvikling.Services;
+using systemudvikling.Tools;
+using systemudvikling.Tools.game_match_api.tools;
 
 namespace systemudvikling
 {
@@ -8,11 +12,26 @@ namespace systemudvikling
         {
             var builder = WebApplication.CreateBuilder(args);
 
+
             // Add services to the container.
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
 
-            var app = builder.Build();
+
+            #region Database
+            string? connectionString = DotEnv.ReadMySqlConnectionString();
+            builder.Services.AddSingleton(new DbConnectionFactory(connectionString));
+            #endregion
+
+            #region Repositories og Services
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IUserService, UserService>();
+			builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
+			builder.Services.AddScoped<IIngredientService, IngredientService>();
+
+			#endregion
+
+			var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
