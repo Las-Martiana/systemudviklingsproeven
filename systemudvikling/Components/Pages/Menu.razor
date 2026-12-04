@@ -1,12 +1,28 @@
 ﻿@page "/menu"
 @rendermode InteractiveServer
+@using systemudvikling.Models
+@using systemudvikling.Services
+@inject IProductService ProductService
 
 <h3>Menu</h3>
 
-foreach product in Product
+@if (products is not null)
+{
+    @foreach (Product product in products)
+    {
+        <p>@product.Name</p>
+    }
+}
 
 
 
 @code {
+
+    private List<Product>? products;
+
+    protected override async Task OnInitializedAsync()
+    {
+        products = await ProductService.GetAllProductsAsync();
+    }
 
 }
