@@ -6,6 +6,7 @@ namespace systemudvikling.Services
 	public interface IOrderService
 	{
 		Task<List<Order>> GetOrderHistoryByUserID(int userId);
+		Task<List<Order>> GetAll();
 	}
 
 	public class OrderService : IOrderService
@@ -20,6 +21,11 @@ namespace systemudvikling.Services
 		public Task<List<Order>> GetOrderHistoryByUserID(int userId)
 		{
 			return _orderRepository.GetOrderHistoryByUserID(userId);
+		}
+
+		public Task<List<Order>> GetAll()
+		{
+			return _orderRepository.GetAll();
 		}
 	}
 }

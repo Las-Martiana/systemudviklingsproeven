@@ -65,6 +65,13 @@
                 </form>
             </Authorized>
         </AuthorizeView>
+        <AuthorizeView Roles="admin,worker">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="ordreoversigt" data-enhance-nav="false">
+                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Ordreoversigt
+                </NavLink>
+            </div>
+        </AuthorizeView>
     </nav>
 </div>
 
