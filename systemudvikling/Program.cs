@@ -36,6 +36,8 @@ namespace systemudvikling
 			#region Repositories og Services
 			builder.Services.AddScoped<IUserRepository, UserRepository>();
 			builder.Services.AddScoped<IUserService, UserService>();
+			builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+			builder.Services.AddScoped<IOrderService, OrderService>();
 			builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
 			builder.Services.AddScoped<IIngredientService, IngredientService>();
 
