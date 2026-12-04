@@ -1,7 +1,6 @@
 ﻿@page "/"
 @using systemudvikling.Services;
 @using systemudvikling.Models;
-@inject IUserService IUserService
 @inject IIngredientService IIngredientService;
 
 <PageTitle>Home</PageTitle>
@@ -10,13 +9,12 @@
 
 Welcome to your new app.
 
-@if(data == null)
+@if (ingredients is null || ingredients.Count == 0)
 {
-    <p>Det er null</p>
+    <p>bobbobbob ikke?</p>
 }
-else 
+else
 {
-    <p>@data</p>
     <ul>
         @foreach (Ingredient i in ingredients)
         {
@@ -26,12 +24,10 @@ else
 }
 
 @code {
-    private string? data;
     private List<Ingredient>? ingredients;
 
     protected override async Task OnInitializedAsync()
     {
-        data = await IUserService.GetTest();
         ingredients = await IIngredientService.GetAll();
     }
 }
