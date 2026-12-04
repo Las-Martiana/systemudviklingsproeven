@@ -1,0 +1,116 @@
+﻿@page "/account/orders/{id:int}"
+@using systemudvikling.Models;
+@using systemudvikling.Services;
+@using Microsoft.AspNetCore.Authorization;
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims;
+@inject IOrderService OrderService;
+@attribute [Authorize]
+
+<PageTitle>Ordredetaljer</PageTitle>
+
+<section class="w-full max-w-3xl py-4 sm:py-6">
+    @if (order is null)
+    {
+        <h1 class="m-0 mb-4 text-2xl">Ordre</h1>
+        <p>Ordren er ikke tilgængelig.</p>
+    }
+    else
+    {
+        long totalPrice = 0;
+
+        <h1 class="m-0 mb-6 text-2xl font-semibold">Ordre nummer: @order.Id</h1>
+
+        <div class="rounded-xl border border-solid bg-white p-5">
+            <dl class="m-0 grid gap-4 sm:grid-cols-2">
+                <div>
+                    <dt class="text-lg font-semibold">Status</dt>
+                    <dd class="m-0 mt-1">
+                        @if (string.IsNullOrWhiteSpace(order.StatusName))
+                        {
+                            <span>Ukendt</span>
+                        }
+                        else
+                        {
+                            <span class="inline-block first-letter:uppercase">@order.StatusName</span>
+                        }
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-lg font-semibold">Betaling</dt>
+                    <dd class="m-0 mt-1">
+                        @if (order.Paid)
+                        {
+                            <span>Betalt</span>
+                        }
+                        else
+                        {
+                            <span>Ikke betalt</span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+
+            <h2 class="mt-6 mb-2 text-lg font-semibold">Produkter</h2>
+            @if (order.Products.Count == 0)
+            {
+                <p class="m-0">ingen produkter</p>
+            }
+            else
+            {
+                <ul class="m-0 list-none space-y-2 p-0">
+                    @foreach (Product product in order.Products)
+                    {
+                        totalPrice += product.Price;
+                        <li class="flex justify-between gap-4">
+                            <span>@product.Name</span>
+                            <span class="whitespace-nowrap tabular-nums">@product.Price kr</span>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <p class="m-0 mt-4 flex text-lg justify-between gap-4 font-semibold">
+                <span>Total</span>
+                <span class="whitespace-nowrap tabular-nums">@totalPrice kr</span>
+            </p>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Order? order;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthenticationStateTask is null)
+        {
+            return;
+        }
+
+        AuthenticationState authenticationState = await AuthenticationStateTask;
+        ClaimsPrincipal user = authenticationState.User;
+        if (user.Identity is null || !user.Identity.IsAuthenticated)
+        {
+            return;
+        }
+
+        string? userIdClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdClaim, out int userId))
+        {
+            return;
+        }
+
+        Order? foundOrder = await OrderService.GetOrderByOrderId(Id);
+        if (foundOrder is not null && foundOrder.UserId == userId)
+        {
+            order = foundOrder;
+        }
+    }
+}
