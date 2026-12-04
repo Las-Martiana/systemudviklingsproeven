@@ -1,6 +1,6 @@
-﻿using System.Data;
+﻿using MySqlConnector;
+using System.Data;
 using System.Data.Common;
-using MySqlConnector;
 using systemudvikling.Models;
 using systemudvikling.Tools.game_match_api.tools;
 
@@ -9,6 +9,8 @@ namespace systemudvikling.Repositories
 	public interface IOrderRepository
 	{
 		Task<List<Order>> GetOrderHistoryByUserID(int userId);
+		Task<List<Order>> GetAll();
+
 	}
 
 	public class OrderRepository : IOrderRepository
@@ -116,6 +118,27 @@ namespace systemudvikling.Repositories
 			}
 
 			return orders;
+		}
+
+		///<author>Lasse</author>
+		public async Task<List<Order>> GetAll()
+		{
+			using MySqlConnection connection = _connectionFactory.CreateConnection();
+			await connection.OpenAsync();
+
+			using MySqlCommand command = connection.CreateCommand();
+			command.CommandText = @"
+				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
+				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
+				       p.price AS product_price, p.product_category_id
+				FROM orders AS o
+				LEFT JOIN order_status AS s ON s.id = o.status_id
+				LEFT JOIN order_products AS op ON op.order_id = o.id
+				LEFT JOIN products AS p ON p.id = op.product_id
+				ORDER BY o.id DESC, op.id ASC;
+			";
+			using MySqlDataReader reader = await command.ExecuteReaderAsync();
+			return await ReadOrderHistory(reader);
 		}
 	}
 }
