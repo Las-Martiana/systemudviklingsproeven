@@ -2,7 +2,7 @@
 {
     public interface IStockStore
     {
-        int GetStock(int ingredientId);
+        Task<int> GetStock(int ingredientId);
     }
     public class Ingredient
     {
@@ -22,9 +22,9 @@
             _store = store;
         }
 
-        public int GetStock()
+        public async Task<int> GetStock()
         {
-            return _store.GetStock(Id);
+            return await _store.GetStock(Id);
         }
     }
 }
