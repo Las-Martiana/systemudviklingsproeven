@@ -1,0 +1,39 @@
+@page "/login"
+
+<PageTitle>Log ind</PageTitle>
+
+<section aria-labelledby="login-heading" class="grid min-w-0 place-items-center rounded-2xl px-3 py-8 sm:px-8 sm:py-12 md:min-h-[min(36rem,calc(100dvh_-_7rem))]">
+    <div class="w-full max-w-md rounded-2xl font-sans sm:p-8">
+
+        <h1 id="login-heading" class="m-0 mb-6 text-2xl leading-tight sm:text-3xl">
+            Log ind
+        </h1>
+
+        @if (Error is "invalid")
+        {
+            <p role="alert" class="m-0 mb-5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+                Brugernavn eller adgangskode er forkert.
+            </p>
+        }
+
+        <form method="post" action="/api/account/login" class="grid gap-5">
+            <AntiforgeryToken />
+            <div class="grid gap-2">
+                <label for="username" class="text-sm font-semibold text-slate-800">Brugernavn</label>
+                <input id="username" name="username" type="text" required class="box-border min-h-12 w-full min-w-0 rounded-lg border border-solid border-slate-400 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" />
+            </div>
+            <div class="grid gap-2">
+                <label for="password" class="text-sm font-semibold text-slate-800">Adgangskode</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required class="box-border min-h-12 w-full min-w-0 rounded-lg border border-solid border-slate-400 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" />
+            </div>
+            <button type="submit" class="mt-1 min-h-12 w-full cursor-pointer rounded-lg border-0 bg-indigo-700 px-4 py-2 text-base font-semibold text-white hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 active:bg-indigo-900">
+                Log ind
+            </button>
+        </form>
+    </div>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    private string? Error { get; set; }
+}
