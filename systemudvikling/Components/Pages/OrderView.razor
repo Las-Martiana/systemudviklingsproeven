@@ -1,0 +1,44 @@
+﻿@page "/ordreoversigt"
+@using Microsoft.AspNetCore.Authorization
+@using systemudvikling.Models
+@using systemudvikling.Services
+@attribute [Authorize(Roles = "admin,worker")]
+@inject IOrderService orderService
+
+<h3>OrderView</h3>
+
+
+@if (orders is null)
+{
+    <p>Loading..</p>
+
+			}
+else if (orders.Count == 0)
+{
+	<p>No orders.</p>
+}
+else
+{
+    <ul>
+        @foreach (Order order in orders)
+        {
+            <li>
+                Order #@order.Id
+                <ul>
+                    @foreach (Product product in order.Products)
+                    {
+                        <li>@product.Name</li>
+                    }
+                </ul>
+            </li>
+        }
+    </ul>
+}
+@code {
+    private List<Order>? orders;
+
+    protected override async Task OnInitializedAsync()
+    {
+        orders = await orderService.GetAll();
+    }
+}
