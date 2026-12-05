@@ -26,71 +26,11 @@ else
     </ul>
 }
 
-@if (orders is not null)
-{
-    <h2>Ordrehistorik</h2>
-
-    if (orders.Count == 0)
-    {
-        <p>Ingen order</p>
-    }
-    else
-    {
-        <ul>
-            @foreach (Order order in orders)
-            {
-                <li>
-                    Ordre #@order.Id
-                    @if (!string.IsNullOrWhiteSpace(order.StatusName))
-                    {
-                        <span>@order.StatusName</span>
-                    }
-                    <span>betalt: @order.Paid</span>
-
-                    @if (order.Products.Count > 0)
-                    {
-                        <ul>
-                            @foreach (Product product in order.Products)
-                            {
-                                <li>@product.Name</li>
-                            }
-                        </ul>
-                    }
-                </li>
-            }
-        </ul>
-    }
-}
-
 @code {
     private List<Ingredient>? ingredients;
-    private List<Order>? orders;
-
-    [CascadingParameter]
-    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         ingredients = await IIngredientService.GetAll();
-
-        if (AuthenticationStateTask is null)
-        {
-            return;
-        }
-
-        AuthenticationState authenticationState = await AuthenticationStateTask;
-        ClaimsPrincipal user = authenticationState.User;
-        if (user.Identity is null || !user.Identity.IsAuthenticated)
-        {
-            return;
-        }
-
-        string? userIdClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!int.TryParse(userIdClaim, out int userId))
-        {
-            return;
-        }
-
-        orders = await OrderService.GetOrderHistoryByUserID(userId);
     }
 }

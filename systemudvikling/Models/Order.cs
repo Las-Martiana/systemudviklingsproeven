@@ -3,7 +3,7 @@
     public class Order
     {
         public int Id { get; set; }
-        public int UserId { get; set; }
+        public int? UserId { get; set; }
         public bool Paid { get; set; }
         public int? StatusId { get; set; }
         public string? StatusName { get; set; }
