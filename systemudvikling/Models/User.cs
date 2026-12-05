@@ -10,7 +10,7 @@
 
 		public string? RoleName { get; set; }
 
-
+		public int? TableId { get; set; }
 	}
 
 	public sealed record CreateUserModel(string Username, string Password);
