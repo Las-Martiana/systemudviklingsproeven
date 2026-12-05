@@ -39,8 +39,11 @@ namespace systemudvikling.Repositories
                 Product product = new Product
                 {
 
-                    Name = reader.GetString("name")
-
+                    Id = reader.GetInt32("id"),
+                    Name = reader.GetString("name"),
+                    Description = reader.GetString("description"),
+                    Price = reader.GetInt32("price"),
+                    ProductCategoryId = reader.GetInt32("product_category_id")
                 };
 
                 products.Add(product);
