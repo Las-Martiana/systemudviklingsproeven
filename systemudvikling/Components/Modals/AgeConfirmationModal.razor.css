@@ -1,0 +1,52 @@
+.age-confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 50%);
+}
+
+.age-confirmation {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: 24rem;
+    padding: 1.5rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 0.75rem;
+    background: white;
+    color: #171717;
+}
+
+.age-confirmation .focus-guard {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.age-confirmation h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.age-confirmation-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.age-confirmation button {
+    padding: 0.5rem 1rem;
+    border: 1px solid #737373;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.age-confirmation .confirm-button {
+    border-color: #171717;
+    background: #171717;
+    color: white;
+}

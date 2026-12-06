@@ -8,6 +8,7 @@ namespace systemudvikling.Services
 		Task<List<Order>> GetOrderHistoryByUserID(int userId);
 		Task<Order?> GetOrderByOrderId(int orderId);
 		Task<List<Order>> GetAll();
+		Task<List<Table>> GetAllTables();
 		Task<List<OrderStatus>> GetAllOrderStatuses();
 		Task UpdateStatus(int id, OrderStatus status);
 	}
@@ -34,6 +35,11 @@ namespace systemudvikling.Services
 		public Task<List<Order>> GetAll()
 		{
 			return _orderRepository.GetAll();
+		}
+
+		public Task<List<Table>> GetAllTables()
+		{
+			return _orderRepository.GetAllTables();
 		}
 
 		///<author>Lasse</author>
