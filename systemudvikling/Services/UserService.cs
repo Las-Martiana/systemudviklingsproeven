@@ -7,6 +7,8 @@ namespace systemudvikling.Services
 	public interface IUserService
 	{
 		Task<User?> ValidateCredentials(string username, string password);
+
+		Task<bool> CreateNewUserAccount(string username, string password);
 	}
 
 	public class UserService : IUserService
@@ -97,7 +99,12 @@ namespace systemudvikling.Services
 			await _repo.UpdatePassword(userId, passwordHash);
 		}
 
-		private Task<bool> CreateUser(string username, string password, int roleId)
+		public async Task<bool> CreateNewUserAccount(string username, string password)
+		{
+			return await CreateUser(username, password, 3);
+		}
+
+		private async Task<bool> CreateUser(string username, string password, int roleId)
 		{
 			ArgumentException.ThrowIfNullOrWhiteSpace(username);
 			ArgumentException.ThrowIfNullOrWhiteSpace(password);
@@ -105,7 +112,7 @@ namespace systemudvikling.Services
 			User user = new User();
 			user.Username = username.Trim();
 			string passwordHash = _hasher.HashPassword(user, password);
-			return _repo.CreateUser(user.Username, passwordHash, roleId);
+			return await _repo.CreateUser(user.Username, passwordHash, roleId);
 		}
 
 		private static User MapDtoToUser(UserDto userDto)
