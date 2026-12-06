@@ -8,6 +8,7 @@ namespace systemudvikling.Services
 		Task<List<Order>> GetOrderHistoryByUserID(int userId);
 		Task<Order?> GetOrderByOrderId(int orderId);
 		Task<List<Order>> GetAll();
+		Task<int> CreateOrder(int userId, int tableId, List<int> productIds);
 		Task<List<Table>> GetAllTables();
 		Task<List<OrderStatus>> GetAllOrderStatuses();
 		Task UpdateStatus(int id, OrderStatus status);
@@ -15,6 +16,7 @@ namespace systemudvikling.Services
 
 	public class OrderService : IOrderService
 	{
+		private const int CreatedStatusId = 1;
 		private readonly IOrderRepository _orderRepository;
 
 		public OrderService(IOrderRepository orderRepository)
@@ -40,6 +42,10 @@ namespace systemudvikling.Services
 		public Task<List<Table>> GetAllTables()
 		{
 			return _orderRepository.GetAllTables();
+		}
+		public Task<int> CreateOrder(int userId, int tableId, List<int> productIds)
+		{
+			return _orderRepository.CreateOrder(userId, CreatedStatusId, tableId, productIds);
 		}
 
 		///<author>Lasse</author>

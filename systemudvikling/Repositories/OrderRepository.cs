@@ -1,6 +1,6 @@
-﻿using MySqlConnector;
-using System.Data;
+﻿using System.Data;
 using System.Data.Common;
+using MySqlConnector;
 using systemudvikling.Models;
 using systemudvikling.Tools.game_match_api.tools;
 
@@ -11,6 +11,7 @@ namespace systemudvikling.Repositories
 		Task<List<Order>> GetOrderHistoryByUserID(int userId);
 		Task<Order?> GetOrderByOrderId(int orderId);
 		Task<List<Order>> GetAll();
+		Task<int> CreateOrder(int userId, int statusId, int tableId, List<int> productIds);
 		Task<List<Table>> GetAllTables();
 		//Task CreateOrder(int userId, int statusId, int tableId, List<int> productIds);
 		Task<List<OrderStatus>> GetAllOrderStatuses();
@@ -304,5 +305,47 @@ namespace systemudvikling.Repositories
 		//{
 
 		//}
+		public async Task<int> CreateOrder(int userId, int statusId, int tableId, List<int> productIds)
+		{
+			int[] orderProductIds = productIds.ToArray();
+			if (orderProductIds.Length == 0)
+			{
+				throw new ArgumentException("Bestillingen skal indeholde mindst ét produkt.", nameof(productIds));
+			}
+
+			await using MySqlConnection connection = _connectionFactory.CreateConnection();
+			await connection.OpenAsync();
+			await using MySqlTransaction transaction = await connection.BeginTransactionAsync();
+
+			using MySqlCommand orderCommand = connection.CreateCommand();
+			orderCommand.Transaction = transaction;
+			orderCommand.CommandText = @"
+				INSERT INTO orders (user_id, status_id, table_id)
+				VALUES (@userId, @statusId, @tableId);
+			";
+			orderCommand.Parameters.AddWithValue("@userId", userId);
+			orderCommand.Parameters.AddWithValue("@statusId", statusId);
+			orderCommand.Parameters.AddWithValue("@tableId", tableId);
+			await orderCommand.ExecuteNonQueryAsync();
+
+			int orderId = checked((int)orderCommand.LastInsertedId);
+			using MySqlCommand productCommand = connection.CreateCommand();
+			productCommand.Transaction = transaction;
+			productCommand.CommandText = @"
+				INSERT INTO order_products (order_id, product_id)
+				VALUES (@orderId, @productId);
+			";
+			productCommand.Parameters.AddWithValue("@orderId", orderId);
+			MySqlParameter productIdParameter = productCommand.Parameters.Add("@productId", MySqlDbType.Int32);
+
+			foreach (int productId in orderProductIds)
+			{
+				productIdParameter.Value = productId;
+				await productCommand.ExecuteNonQueryAsync();
+			}
+
+			await transaction.CommitAsync();
+			return orderId;
+		}
 	}
 }

@@ -1,10 +1,14 @@
 ﻿@page "/menu"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Data.Common
+@using System.Security.Claims
 @using systemudvikling.Components.Modals
 @using systemudvikling.Models
 @using systemudvikling.Services
 @inject IProductService ProductService
 @inject IOrderService OrderService
+@inject NavigationManager Navigation
 
 <h3>Menu</h3>
 
@@ -27,7 +31,7 @@
     else
     {
         <label for="order-table">Bord</label>
-        <select id="order-table" @bind="selectedTableId">
+        <select id="order-table" disabled="@isSubmitting" @bind="selectedTableId">
             <option value="">Vælg bord</option>
             @foreach (Table table in tables)
             {
@@ -52,7 +56,7 @@
             <p>Beskrivelse: @product.Description</p>
             <p>Pris: @product.Price kr</p>
             <p>Kategori: @product.ProductCategoryId</p>
-            <button type="button" class="cursor-pointer" @onclick="SelectProduct">
+            <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="SelectProduct">
                 Vælg
             </button>
         </div>
@@ -86,7 +90,7 @@
                     <div class="flex gap-5">
                         <div>@product.Name</div>
                         <div>@product.Price kr</div>
-                        <button type="button" class="cursor-pointer" @onclick="DeselectProduct">Fravælg</button>
+                        <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="DeselectProduct">Fravælg</button>
                     </div>
                 }
             </div>
@@ -98,6 +102,11 @@
                     @totalPrice
                 </div>
             </div>
+            <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="PlaceOrderAsync">Bestil</button>
+            @if (orderError != null)
+            {
+                <p role="alert">@orderError</p>
+            }
         }
     </section>
 }
@@ -105,9 +114,14 @@
 
 
 @code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
     private List<Product>? products;
     private readonly List<Product> selectedProducts = new List<Product>();
+    private bool isSubmitting;
+    private string? orderError;
+
     private List<Table>? tables;
     private int? selectedTableId;
     private AgeConfirmationModal? ageConfirmationModal;
@@ -126,6 +140,60 @@
     {
         products = await ProductService.GetAllProductsAsync();
         tables = await OrderService.GetAllTables();
+    }
+
+    private async Task PlaceOrderAsync()
+    {
+        if (isSubmitting || selectedProducts.Count == 0)
+        {
+            return;
+        }
+
+        if (selectedTableId == null)
+        {
+            orderError = "Vælg et bord";
+            return;
+        }
+
+        int tableId = selectedTableId.Value;
+
+        if (AuthenticationStateTask == null)
+        {
+            orderError = "Log ind";
+            return;
+        }
+
+        isSubmitting = true;
+        orderError = null;
+
+        List<int> productIds = new List<int>();
+        foreach (Product product in selectedProducts)
+        {
+            productIds.Add(product.Id);
+        }
+
+        try
+        {
+            AuthenticationState authenticationState = await AuthenticationStateTask;
+            ClaimsPrincipal user = authenticationState.User;
+            if (user.Identity is null || !user.Identity.IsAuthenticated || !int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out int userId))
+            {
+                orderError = "Log ind";
+                return;
+            }
+
+            int orderId = await OrderService.CreateOrder(userId, tableId, productIds);
+            selectedProducts.Clear();
+            Navigation.NavigateTo($"/account/orders/{orderId}");
+        }
+        catch (DbException)
+        {
+            orderError = "Bestillingen kunne ikke gemmes";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
     }
 
 }
