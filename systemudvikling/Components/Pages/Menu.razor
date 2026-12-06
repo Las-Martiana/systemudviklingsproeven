@@ -12,13 +12,8 @@
 
 <h3>Menu</h3>
 
-@* Midlertidig test af aldersdialogen. *@
-<button type="button" class="cursor-pointer" @onclick="TestAgeConfirmationAsync">Test aldersdialog</button>
 <AgeConfirmationModal @ref="ageConfirmationModal" />
-@if (ageConfirmationTestResult.HasValue)
-{
-    <p>Testsvar: @ageConfirmationTestResult.Value</p>
-}
+
 <div class="m-5">
     @if (tables == null)
     {
@@ -125,16 +120,6 @@
     private List<Table>? tables;
     private int? selectedTableId;
     private AgeConfirmationModal? ageConfirmationModal;
-    private bool? ageConfirmationTestResult = null;
-
-    private async Task TestAgeConfirmationAsync()
-    {
-        if (ageConfirmationModal == null)
-        {
-            return;
-        }
-        ageConfirmationTestResult = await ageConfirmationModal.ShowAsync();
-    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -167,9 +152,14 @@
         orderError = null;
 
         List<int> productIds = new List<int>();
+        bool containsAlcohol = false;
         foreach (Product product in selectedProducts)
         {
             productIds.Add(product.Id);
+            if (product.ContainsAlcohol)
+            {
+                containsAlcohol = true;
+            }
         }
 
         try
@@ -180,6 +170,21 @@
             {
                 orderError = "Log ind";
                 return;
+            }
+
+            if (containsAlcohol)
+            {
+                if (ageConfirmationModal == null)
+                {
+                    orderError = "Alderen kunne ikke bekræftes";
+                    return;
+                }
+
+                bool ageConfirmed = await ageConfirmationModal.ShowAsync();
+                if (!ageConfirmed)
+                {
+                    return;
+                }
             }
 
             int orderId = await OrderService.CreateOrder(userId, tableId, productIds);
