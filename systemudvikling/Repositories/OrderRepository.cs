@@ -11,6 +11,8 @@ namespace systemudvikling.Repositories
 		Task<List<Order>> GetOrderHistoryByUserID(int userId);
 		Task<Order?> GetOrderByOrderId(int orderId);
 		Task<List<Order>> GetAll();
+		Task<List<Table>> GetAllTables();
+		//Task CreateOrder(int userId, int statusId, int tableId, List<int> productIds);
 		Task<List<OrderStatus>> GetAllOrderStatuses();
 		Task UpdateStatus(int id, OrderStatus status);
 
@@ -271,5 +273,36 @@ namespace systemudvikling.Repositories
 
 			await command.ExecuteNonQueryAsync();
 		}
+
+		///<author>Lasse</author>
+		public async Task<List<Table>> GetAllTables()
+		{
+			using MySqlConnection connection = _connectionFactory.CreateConnection();
+			await connection.OpenAsync();
+
+			using MySqlCommand command = connection.CreateCommand();
+			command.CommandText = @"
+			SELECT id, number
+			FROM tables
+			WHERE number IS NOT NULL
+			ORDER BY number
+			";
+
+			using MySqlDataReader reader = await command.ExecuteReaderAsync();
+			List<Table> tables = new List<Table>();
+			while (await reader.ReadAsync())
+			{
+				Table table = new Table();
+				table.Id = reader.GetInt32("id");
+				table.Number = reader.GetInt32("number");
+				tables.Add(table);
+			}
+			return tables;
+		}
+		///<author>Lasse</author>
+		//public Task CreateOrder(int userId, int statusId, int tableId, List<int> productIds)
+		//{
+
+		//}
 	}
 }

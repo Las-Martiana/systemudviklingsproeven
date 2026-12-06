@@ -4,6 +4,7 @@
 @using systemudvikling.Models
 @using systemudvikling.Services
 @inject IProductService ProductService
+@inject IOrderService OrderService
 
 <h3>Menu</h3>
 
@@ -14,6 +15,27 @@
 {
     <p>Testsvar: @ageConfirmationTestResult.Value</p>
 }
+<div class="m-5">
+    @if (tables == null)
+    {
+        <p>Henter borde</p>
+    }
+    else if (tables.Count == 0)
+    {
+        <p>Ingen borde</p>
+    }
+    else
+    {
+        <label for="order-table">Bord</label>
+        <select id="order-table" @bind="selectedTableId">
+            <option value="">Vælg bord</option>
+            @foreach (Table table in tables)
+            {
+                <option value="@table.Id">Bord @table.Number</option>
+            }
+        </select>
+    }
+</div>
 
 @if (products is not null)
 {
@@ -86,6 +108,8 @@
 
     private List<Product>? products;
     private readonly List<Product> selectedProducts = new List<Product>();
+    private List<Table>? tables;
+    private int? selectedTableId;
     private AgeConfirmationModal? ageConfirmationModal;
     private bool? ageConfirmationTestResult = null;
 
@@ -101,6 +125,7 @@
     protected override async Task OnInitializedAsync()
     {
         products = await ProductService.GetAllProductsAsync();
+        tables = await OrderService.GetAllTables();
     }
 
 }
