@@ -11,6 +11,10 @@
     @foreach (Product product in products)
     {
         <p>@product.Name</p>
+        <p>Id: @product.Id</p>
+        <p>Beskrivelse: @product.Description</p>
+        <p>Pris: @product.Price kr</p>
+        <p>Kategori: @product.ProductCategoryId</p>
     }
 }
 
