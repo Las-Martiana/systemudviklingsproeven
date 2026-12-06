@@ -1,6 +1,7 @@
 ﻿@page "/ordreoversigt"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
+@using System.Globalization
 @using systemudvikling.Models
 @using systemudvikling.Services
 @attribute [Authorize(Roles = "admin,worker")]
@@ -25,6 +26,18 @@ else
             <div>
                 Order #@order.Id
                 Status #@order.StatusName
+                <div class="my-2 text-sm">
+                    @if (order.TableNumber is int tableNumber)
+                    {
+                        <p>Bord @tableNumber</p>
+                    }
+                    else
+                    {
+                        <p>Intet bord</p>
+                    }
+                    <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                    <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                </div>
                 <ul>
                     @foreach (Product product in order.Products)
                     {
@@ -51,7 +64,12 @@ else
     private async Task ChangeStatus(Order order, OrderStatus status)
     {
         await orderService.UpdateStatus(order.Id, status);
-        order.StatusId = status.Id;
-        order.StatusName = status.Name;
+        Order? updatedOrder = await orderService.GetOrderByOrderId(order.Id);
+        if (updatedOrder is not null)
+        {
+            order.StatusId = updatedOrder.StatusId;
+            order.StatusName = updatedOrder.StatusName;
+            order.UpdatedAt = updatedOrder.UpdatedAt;
+        }
     }
 }

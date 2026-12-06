@@ -33,9 +33,11 @@ namespace systemudvikling.Repositories
 			using MySqlCommand command = connection.CreateCommand();
 			command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
+				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
+				LEFT JOIN `tables` AS t ON t.id = o.table_id
 				LEFT JOIN order_status AS s ON s.id = o.status_id
 				LEFT JOIN order_products AS op ON op.order_id = o.id
 				LEFT JOIN products AS p ON p.id = op.product_id
@@ -79,6 +81,10 @@ namespace systemudvikling.Repositories
 			int userIdColumn = reader.GetOrdinal("user_id");
 			int statusIdColumn = reader.GetOrdinal("status_id");
 			int statusNameColumn = reader.GetOrdinal("status_name");
+			int tableIdColumn = reader.GetOrdinal("table_id");
+			int tableNumberColumn = reader.GetOrdinal("table_number");
+			int createdAtColumn = reader.GetOrdinal("created_at");
+			int updatedAtColumn = reader.GetOrdinal("updated_at");
 			Order order = new Order();
 			order.Id = orderId;
 			order.Paid = reader.GetBoolean(reader.GetOrdinal("paid"));
@@ -97,6 +103,17 @@ namespace systemudvikling.Repositories
 			{
 				order.StatusName = reader.GetString(statusNameColumn);
 			}
+
+			if (!reader.IsDBNull(tableIdColumn))
+			{
+				order.TableId = reader.GetInt32(tableIdColumn);
+			}
+			if (!reader.IsDBNull(tableNumberColumn))
+			{
+				order.TableNumber = reader.GetInt32(tableNumberColumn);
+			}
+			order.CreatedAt = reader.GetDateTime(createdAtColumn);
+			order.UpdatedAt = reader.GetDateTime(updatedAtColumn);
 
 			return order;
 		}
@@ -144,9 +161,11 @@ namespace systemudvikling.Repositories
 			using MySqlCommand command = connection.CreateCommand();
 			command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
+				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
+				LEFT JOIN `tables` AS t ON t.id = o.table_id
 				LEFT JOIN order_status AS s ON s.id = o.status_id
 				LEFT JOIN order_products AS op ON op.order_id = o.id
 				LEFT JOIN products AS p ON p.id = op.product_id
@@ -197,9 +216,11 @@ namespace systemudvikling.Repositories
 			using MySqlCommand command = connection.CreateCommand();
 			command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
+				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
+				LEFT JOIN `tables` AS t ON t.id = o.table_id
 				LEFT JOIN order_status AS s ON s.id = o.status_id
 				LEFT JOIN order_products AS op ON op.order_id = o.id
 				LEFT JOIN products AS p ON p.id = op.product_id
