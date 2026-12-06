@@ -1,5 +1,6 @@
 ﻿@page "/menu"
 @rendermode InteractiveServer
+@using systemudvikling.Components.Modals
 @using systemudvikling.Models
 @using systemudvikling.Services
 @inject IProductService ProductService
@@ -7,6 +8,13 @@
 
 <h3>Menu</h3>
 
+@* Midlertidig test af aldersdialogen. *@
+<button type="button" class="cursor-pointer" @onclick="TestAgeConfirmationAsync">Test aldersdialog</button>
+<AgeConfirmationModal @ref="ageConfirmationModal" />
+@if (ageConfirmationTestResult.HasValue)
+{
+    <p>Testsvar: @ageConfirmationTestResult.Value</p>
+}
 <div class="m-5">
     @if (tables == null)
     {
@@ -102,6 +110,17 @@
     private readonly List<Product> selectedProducts = new List<Product>();
     private List<Table>? tables;
     private int? selectedTableId;
+    private AgeConfirmationModal? ageConfirmationModal;
+    private bool? ageConfirmationTestResult = null;
+
+    private async Task TestAgeConfirmationAsync()
+    {
+        if (ageConfirmationModal == null)
+        {
+            return;
+        }
+        ageConfirmationTestResult = await ageConfirmationModal.ShowAsync();
+    }
 
     protected override async Task OnInitializedAsync()
     {
