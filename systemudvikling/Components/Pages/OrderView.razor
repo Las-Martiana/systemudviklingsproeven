@@ -1,4 +1,5 @@
 ﻿@page "/ordreoversigt"
+@rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @using systemudvikling.Models
 @using systemudvikling.Services
@@ -19,26 +20,38 @@ else if (orders.Count == 0)
 }
 else
 {
-    <ul>
         @foreach (Order order in orders)
         {
-            <li>
+            <div>
                 Order #@order.Id
+                Status #@order.StatusName
                 <ul>
                     @foreach (Product product in order.Products)
                     {
                         <li>@product.Name</li>
                     }
                 </ul>
-            </li>
+                @foreach (OrderStatus status in statuses)
+                {
+                    <button @onclick="()=> ChangeStatus(order, status)">@status.Name</button>
+                }
+            </div>
         }
-    </ul>
 }
 @code {
     private List<Order>? orders;
+    private List<OrderStatus> statuses = new();
 
     protected override async Task OnInitializedAsync()
     {
         orders = await orderService.GetAll();
+        statuses = await orderService.GetAllOrderStatuses();
+    }
+    ///<author>Lasse</author>
+    private async Task ChangeStatus(Order order, OrderStatus status)
+    {
+        await orderService.UpdateStatus(order.Id, status);
+        order.StatusId = status.Id;
+        order.StatusName = status.Name;
     }
 }
