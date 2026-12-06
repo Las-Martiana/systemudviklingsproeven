@@ -43,7 +43,7 @@
             return;
         }
 
-        bool created = true;
+        bool created = await UserService.CreateNewUserAccount(Username, Password);
         if (!created)
         {
             error = "Kunne ikke oprettes";
