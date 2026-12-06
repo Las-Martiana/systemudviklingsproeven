@@ -3,6 +3,7 @@
 @using systemudvikling.Services;
 @using Microsoft.AspNetCore.Authorization;
 @using Microsoft.AspNetCore.Components.Authorization
+@using System.Globalization
 @using System.Security.Claims;
 @inject IOrderService OrderService;
 @attribute [Authorize]
@@ -35,6 +36,19 @@
                         <span>@order.StatusName</span>
                     }
                     <span>betalt: @order.Paid</span>
+
+                    <div class="my-2 text-sm">
+                        @if (order.TableNumber is int tableNumber)
+                        {
+                            <p>Bord @tableNumber</p>
+                        }
+                        else
+                        {
+                            <p>Intet bord</p>
+                        }
+                        <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                        <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                    </div>
 
                     @if (order.Products.Count > 0)
                     {
