@@ -12,7 +12,7 @@ namespace systemudvikling.Repositories
 		Task<Order?> GetOrderByOrderId(int orderId);
 		Task<List<Order>> GetAll();
 		Task<List<Table>> GetAllTables();
-		Task CreateOrder(int userId, int statusId, int tableId, List<int> productIds);
+		//Task CreateOrder(int userId, int statusId, int tableId, List<int> productIds);
 		Task<List<OrderStatus>> GetAllOrderStatuses();
 		Task UpdateStatus(int id, OrderStatus status);
 
@@ -300,9 +300,9 @@ namespace systemudvikling.Repositories
 			return tables;
 		}
 		///<author>Lasse</author>
-		public async Task CreateOrder()
-		{
+		//public Task CreateOrder(int userId, int statusId, int tableId, List<int> productIds)
+		//{
 
-		}
+		//}
 	}
 }
