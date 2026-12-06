@@ -10,12 +10,65 @@
 {
     @foreach (Product product in products)
     {
-        <p>@product.Name</p>
-        <p>Id: @product.Id</p>
-        <p>Beskrivelse: @product.Description</p>
-        <p>Pris: @product.Price kr</p>
-        <p>Kategori: @product.ProductCategoryId</p>
+        void SelectProduct()
+        {
+            selectedProducts.Add(product);
+        }
+
+        <div class="m-5">
+            <p>@product.Name</p>
+            <p>Id: @product.Id</p>
+            <p>Beskrivelse: @product.Description</p>
+            <p>Pris: @product.Price kr</p>
+            <p>Kategori: @product.ProductCategoryId</p>
+            <button type="button" class="cursor-pointer" @onclick="SelectProduct">
+                Vælg
+            </button>
+        </div>
     }
+
+    <section class="mt-6">
+        <h4>Valgte produkter</h4>
+        @if (selectedProducts.Count == 0)
+        {
+            <p>Inntet valgt</p>
+        }
+        else
+        {
+            int totalPrice = 0;
+
+            <div>
+                @for (int index = 0; index < selectedProducts.Count; index++)
+                {
+                    int productIndex = index;
+                    Product product = selectedProducts[productIndex];
+                    totalPrice += product.Price;
+
+                    void DeselectProduct()
+                    {
+                        if (productIndex < selectedProducts.Count && selectedProducts[productIndex] == product)
+                        {
+                            selectedProducts.RemoveAt(productIndex);
+                        }
+                    }
+
+                    <div class="flex gap-5">
+                        <div>@product.Name</div>
+                        <div>@product.Price kr</div>
+                        <button type="button" class="cursor-pointer" @onclick="DeselectProduct">Fravælg</button>
+                    </div>
+                }
+            </div>
+            <div>
+                <div>
+                    Total
+                </div>
+                <div>
+                    @totalPrice
+                </div>
+            </div>
+        }
+    </section>
 }
 
 
@@ -23,6 +76,7 @@
 @code {
 
     private List<Product>? products;
+    private readonly List<Product> selectedProducts = new List<Product>();
 
     protected override async Task OnInitializedAsync()
     {
