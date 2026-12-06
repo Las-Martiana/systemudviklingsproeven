@@ -1,8 +1,13 @@
 @page "/account/info"
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
+@using systemudvikling.Services
 @attribute [Authorize]
+@inject IUserService UserService
+@inject NavigationManager Navigation
 
 <PageTitle>Kontoinfo</PageTitle>
 
@@ -12,7 +17,45 @@
 		<div class="bg-white p-5">
 			<div class="text-sm font-semibold">Brugernavn</div>
 			<div class="m-0 mt-1">@context.User.FindFirstValue(ClaimTypes.Name)</div>
-			<button type="button" class="mt-4 rounded border border-solid border-red-300 px-3 py-2 text-red-700 opacity-60 cursor-pointer">Slet konto</button>
+			@if (CanDeleteAccount(context.User))
+			{
+				<form method="post" @formname="delete-account" @onsubmit="DeleteAccountAsync">
+					<AntiforgeryToken />
+					<button type="submit" class="mt-4 rounded border border-solid border-red-300 px-3 py-2 text-red-700 cursor-pointer">Slet konto</button>
+				</form>
+			}
 		</div>
 	</AuthorizeView>
 </section>
+
+@code {
+	[CascadingParameter]
+	private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+	[CascadingParameter]
+	private HttpContext? HttpContext { get; set; }
+
+	private static bool CanDeleteAccount(ClaimsPrincipal user)
+	{
+		return user.Identity?.IsAuthenticated == true && !user.IsInRole("admin") && !user.IsInRole("worker");
+	}
+
+	private async Task DeleteAccountAsync()
+	{
+		if (AuthenticationStateTask == null || HttpContext == null)
+		{
+			return;
+		}
+
+		AuthenticationState authenticationState = await AuthenticationStateTask;
+		ClaimsPrincipal user = authenticationState.User;
+		if (!CanDeleteAccount(user) || !int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out int userId))
+		{
+			return;
+		}
+
+		await UserService.DeleteUserById(userId);
+		await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+		Navigation.NavigateTo("/login");
+	}
+}

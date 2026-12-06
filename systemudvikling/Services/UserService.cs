@@ -7,6 +7,7 @@ namespace systemudvikling.Services
 	public interface IUserService
 	{
 		Task<User?> ValidateCredentials(string username, string password);
+		Task DeleteUserById(int id);
 	}
 
 	public class UserService : IUserService
