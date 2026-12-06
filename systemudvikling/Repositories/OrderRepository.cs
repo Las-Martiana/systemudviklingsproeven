@@ -1,6 +1,6 @@
-﻿using System.Data;
+﻿using MySqlConnector;
+using System.Data;
 using System.Data.Common;
-using MySqlConnector;
 using systemudvikling.Models;
 using systemudvikling.Tools.game_match_api.tools;
 
@@ -11,6 +11,8 @@ namespace systemudvikling.Repositories
 		Task<List<Order>> GetOrderHistoryByUserID(int userId);
 		Task<Order?> GetOrderByOrderId(int orderId);
 		Task<List<Order>> GetAll();
+		Task<List<OrderStatus>> GetAllOrderStatuses();
+		Task UpdateStatus(int id, OrderStatus status);
 
 	}
 
@@ -205,6 +207,48 @@ namespace systemudvikling.Repositories
 			";
 			using MySqlDataReader reader = await command.ExecuteReaderAsync();
 			return await ReadOrderHistory(reader);
+		}
+		///<author>Lasse</author>
+		public async Task<List<OrderStatus>> GetAllOrderStatuses()
+		{
+			using MySqlConnection connection = _connectionFactory.CreateConnection();
+			await connection.OpenAsync();
+
+			using MySqlCommand command = connection.CreateCommand();
+			command.CommandText = @"
+			SELECT id, name 
+			FROM order_status
+			ORDER BY id
+			";
+			using MySqlDataReader reader = await command.ExecuteReaderAsync();
+			List<OrderStatus> statuses = new List<OrderStatus>();
+			while (await reader.ReadAsync())
+			{
+				OrderStatus status = new OrderStatus();
+				status.Id = reader.GetInt32("id");
+				status.Name = reader.GetString("name");
+				statuses.Add(status);
+			}
+
+			return statuses;
+		}
+
+		///<author>Lasse</author>
+		public async Task UpdateStatus(int id, OrderStatus status)
+		{
+			using MySqlConnection connection = _connectionFactory.CreateConnection();
+			await connection.OpenAsync();
+
+			using MySqlCommand command = connection.CreateCommand();
+			command.CommandText = @"
+			UPDATE orders
+			SET status_id = @statusId
+			WHERE id = @orderId;
+			";
+			command.Parameters.AddWithValue("@statusId", status.Id);
+			command.Parameters.AddWithValue("@orderId", id);
+
+			await command.ExecuteNonQueryAsync();
 		}
 	}
 }
