@@ -23,7 +23,7 @@ public class IngredientRepository : IIngredientRepository, IStockStore
 
         using MySqlCommand command = connection.CreateCommand();
         command.CommandText = @"
-				SELECT id, name, amount, unit_id, contains_alcohol FROM ingredients;
+		    SELECT id, name, unit_id, contains_alcohol FROM ingredients;
 		";
 
         using MySqlDataReader reader = await command.ExecuteReaderAsync();
@@ -42,8 +42,18 @@ public class IngredientRepository : IIngredientRepository, IStockStore
         return record;
     }
 
-    public Task<int> GetStock(int ingredientId)
+    public async Task<int> GetStock(int ingredientId)
     {
-        throw new NotImplementedException();
+        using MySqlConnection connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync();
+
+        using MySqlCommand command = connection.CreateCommand();
+        command.CommandText = @"
+            SELECT amount FROM ingredients;
+        ";
+
+        using MySqlDataReader reader = await command.ExecuteReaderAsync();
+
+        return reader.GetInt32(0);
     }
 }
