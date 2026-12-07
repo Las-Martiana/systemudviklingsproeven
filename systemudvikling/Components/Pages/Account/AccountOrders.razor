@@ -1,0 +1,97 @@
+﻿@page "/account/orders"
+@using systemudvikling.Models;
+@using systemudvikling.Services;
+@using Microsoft.AspNetCore.Authorization;
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Globalization
+@using System.Security.Claims;
+@inject IOrderService OrderService;
+@attribute [Authorize]
+
+<PageTitle>Account Orders</PageTitle>
+
+<NavLink class="">
+
+</NavLink>
+@if (orders is not null)
+{
+    <h2>Ordrehistorik</h2>
+
+    if (orders.Count == 0)
+    {
+        <p>Ingen order</p>
+    }
+    else
+    {
+        <div class="w-full max-w-3xl py-4 sm:py-6 grid gap-4 md:grid-cols-2">
+            @foreach (Order order in orders)
+            {
+                string orderUrl = $"/account/orders/{order.Id}";
+                <NavLink data-enhance-nav="false" href="@orderUrl" class="border border-solid hover:border-red-500 p-5 rounded-xl">
+                    <div class="mb-5">
+                        Ordre #@order.Id
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(order.StatusName))
+                    {
+                        <span>@order.StatusName</span>
+                    }
+                    <span>betalt: @order.Paid</span>
+
+                    <div class="my-2 text-sm">
+                        @if (order.TableNumber is int tableNumber)
+                        {
+                            <p>Bord @tableNumber</p>
+                        }
+                        else
+                        {
+                            <p>Intet bord</p>
+                        }
+                        <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                        <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                    </div>
+
+                    @if (order.Products.Count > 0)
+                    {
+                        <ul>
+                            @foreach (Product product in order.Products)
+                            {
+                                <li>@product.Name</li>
+                            }
+                        </ul>
+                    }
+                </NavLink>
+            }
+        </div>
+    }
+}
+
+
+@code {
+	private List<Order>? orders;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthenticationStateTask is null)
+        {
+            return;
+        }
+
+        AuthenticationState authenticationState = await AuthenticationStateTask;
+        ClaimsPrincipal user = authenticationState.User;
+        if (user.Identity is null || !user.Identity.IsAuthenticated)
+        {
+            return;
+        }
+
+        string? userIdClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdClaim, out int userId))
+        {
+            return;
+        }
+
+        orders = await OrderService.GetOrderHistoryByUserID(userId);
+    }
+}

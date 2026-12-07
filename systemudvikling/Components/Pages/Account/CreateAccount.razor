@@ -1,0 +1,55 @@
+﻿@page "/create-account"
+
+@using systemudvikling.Services
+@inject IUserService UserService
+@inject NavigationManager Navigation
+
+<PageTitle>Opret konto</PageTitle>
+
+<h1 class="text-2xl">Opret konto</h1>
+
+@if (error != null)
+{
+    <p>@error</p>
+}
+
+<form method="post" @formname="create-account" @onsubmit="CreateAccountAsync" class="grid max-w-sm gap-4">
+    <AntiforgeryToken />
+    <div class="grid gap-1">
+        <label for="username">Brugernavn</label>
+        <input id="username" name="username" type="text" value="@Username" required class="rounded border p-2" />
+    </div>
+    <div class="grid gap-1">
+        <label for="password">Adgangskode</label>
+        <input id="password" name="password" type="password" required class="rounded border p-2" />
+    </div>
+    <button type="submit" class="cursor-pointer rounded bg-indigo-700 px-4 py-2 text-white">Opret konto</button>
+</form>
+
+@code {
+    [SupplyParameterFromForm(Name = "username", FormName = "create-account")]
+    private string? Username { get; set; }
+
+    [SupplyParameterFromForm(Name = "password", FormName = "create-account")]
+    private string? Password { get; set; }
+
+    private string? error;
+
+    private async Task CreateAccountAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
+        {
+            error = "Udfyld brugernavn og adgangskode";
+            return;
+        }
+
+        bool created = await UserService.CreateNewUserAccount(Username, Password);
+        if (!created)
+        {
+            error = "Kunne ikke oprettes";
+            return;
+        }
+
+        Navigation.NavigateTo("/login");
+    }
+}

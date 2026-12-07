@@ -1,7 +1,10 @@
 ﻿@page "/"
 @using systemudvikling.Services;
 @using systemudvikling.Models;
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
 @inject IIngredientService IIngredientService;
+@inject IOrderService OrderService
 
 <PageTitle>Home</PageTitle>
 

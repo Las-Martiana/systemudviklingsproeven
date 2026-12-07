@@ -1,0 +1,75 @@
+﻿@page "/ordreoversigt"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using System.Globalization
+@using systemudvikling.Models
+@using systemudvikling.Services
+@attribute [Authorize(Roles = "admin,worker")]
+@inject IOrderService orderService
+
+<h3>OrderView</h3>
+
+
+@if (orders is null)
+{
+    <p>Loading..</p>
+
+			}
+else if (orders.Count == 0)
+{
+	<p>No orders.</p>
+}
+else
+{
+        @foreach (Order order in orders)
+        {
+            <div>
+                Order #@order.Id
+                Status #@order.StatusName
+                <div class="my-2 text-sm">
+                    @if (order.TableNumber is int tableNumber)
+                    {
+                        <p>Bord @tableNumber</p>
+                    }
+                    else
+                    {
+                        <p>Intet bord</p>
+                    }
+                    <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                    <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                </div>
+                <ul>
+                    @foreach (Product product in order.Products)
+                    {
+                        <li>@product.Name</li>
+                    }
+                </ul>
+                @foreach (OrderStatus status in statuses)
+                {
+                    <button @onclick="()=> ChangeStatus(order, status)">@status.Name</button>
+                }
+            </div>
+        }
+}
+@code {
+    private List<Order>? orders;
+    private List<OrderStatus> statuses = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        orders = await orderService.GetAll();
+        statuses = await orderService.GetAllOrderStatuses();
+    }
+    ///<author>Lasse</author>
+    private async Task ChangeStatus(Order order, OrderStatus status)
+    {
+        await orderService.UpdateStatus(order.Id, status);
+        Order? updatedOrder = await orderService.GetOrderByOrderId(order.Id);
+        if (updatedOrder is not null)
+        {
+            order.StatusId = updatedOrder.StatusId;
+            order.StatusName = updatedOrder.StatusName;
+            order.UpdatedAt = updatedOrder.UpdatedAt;
+        }
+    }
+}
