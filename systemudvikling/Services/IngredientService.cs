@@ -1,13 +1,31 @@
 ﻿using systemudvikling.Models;
-using systemudvikling.Repositories;
 
 namespace systemudvikling.Services
 {
-
+    /// <summary>
+    /// Service definer sin eget interface til klienter.
+    /// </summary>
     public interface IIngredientService
     {
         Task<List<Ingredient>> GetAll();
     }
+    /// <summary>
+    /// Service definer selv hvilken data et repository skal kunne servere til den.
+    /// </summary>
+    public interface IIngredientRepository
+    {
+        Task<List<IngredientRecord>> GetAll();
+    }
+    /// <summary>
+    /// Service definer selv hvilken datatype den har brug for at modtage.
+    /// </summary>
+    /// <param name="Id"></param>
+    /// <param name="Name"></param>
+    /// <param name="UnitId"></param>
+    /// <param name="ContainsAlcohol"></param>
+    /// <param name="Store"></param>
+    public record IngredientRecord(int Id, string Name, int UnitId, bool ContainsAlcohol, IStockStore Store);
+
     public class IngredientService : IIngredientService
     {
         private readonly IIngredientRepository _repo;
@@ -19,10 +37,10 @@ namespace systemudvikling.Services
 
         public async Task<List<Ingredient>> GetAll()
         {
-            List<IngredientDto> data = await _repo.GetAll();
+            List<IngredientRecord> data = await _repo.GetAll();
             List<Ingredient> allIngredients = new();
 
-            foreach (IngredientDto dto in data)
+            foreach (IngredientRecord dto in data)
             {
                 allIngredients.Add(new Ingredient(
                     dto.Id,

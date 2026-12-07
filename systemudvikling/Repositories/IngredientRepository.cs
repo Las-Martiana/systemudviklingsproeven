@@ -1,16 +1,11 @@
 ﻿using MySqlConnector;
 using systemudvikling.Models;
+using systemudvikling.Services;
 using systemudvikling.Tools.game_match_api.tools;
 
 namespace systemudvikling.Repositories;
 
-
-public interface IIngredientRepository : IStockStore
-{
-    Task<List<IngredientDto>> GetAll();
-}
-
-public class IngredientRepository : IIngredientRepository
+public class IngredientRepository : IIngredientRepository, IStockStore
 {
     private readonly DbConnectionFactory _connectionFactory;
 
@@ -19,9 +14,9 @@ public class IngredientRepository : IIngredientRepository
         _connectionFactory = connectionFactory;
     }
 
-    public async Task<List<IngredientDto>> GetAll()
+    public async Task<List<IngredientRecord>> GetAll()
     {
-        List<IngredientDto> dto = new();
+        List<IngredientRecord> record = new();
 
         using MySqlConnection connection = _connectionFactory.CreateConnection();
         await connection.OpenAsync();
@@ -35,16 +30,16 @@ public class IngredientRepository : IIngredientRepository
 
         while (await reader.ReadAsync())
         {
-            dto.Add(new IngredientDto
-            {
-                Id = reader.GetInt32(0),
-                Name = reader.GetString(1),
-                UnitId = reader.GetInt32(3),
-                ContainsAlcohol = reader.GetBoolean(4),
-                Store = this
-            });
+            record.Add(new IngredientRecord
+            (
+                Id: reader.GetInt32(0),
+                Name: reader.GetString(1),
+                UnitId: reader.GetInt32(3),
+                ContainsAlcohol: reader.GetBoolean(4),
+                Store: this
+            ));
         }
-        return dto;
+        return record;
     }
 
     public Task<int> GetStock(int ingredientId)
