@@ -34,8 +34,8 @@ public class IngredientRepository : IIngredientRepository, IStockStore
             (
                 Id: reader.GetInt32(0),
                 Name: reader.GetString(1),
-                UnitId: reader.GetInt32(3),
-                ContainsAlcohol: reader.GetBoolean(4),
+                UnitId: reader.GetInt32(2),
+                ContainsAlcohol: reader.GetBoolean(3),
                 Store: this
             ));
         }
@@ -49,11 +49,15 @@ public class IngredientRepository : IIngredientRepository, IStockStore
 
         using MySqlCommand command = connection.CreateCommand();
         command.CommandText = @"
-            SELECT amount FROM ingredients;
+            SELECT amount FROM ingredients WHERE id = @id;
         ";
+        command.Parameters.AddWithValue("@id", ingredientId);
 
-        using MySqlDataReader reader = await command.ExecuteReaderAsync();
-
-        return reader.GetInt32(0);
+        object? result = await command.ExecuteScalarAsync();
+        if (result is null || result is DBNull)
+        {
+            return 0;
+        }
+        return Convert.ToInt32(result);
     }
 }
