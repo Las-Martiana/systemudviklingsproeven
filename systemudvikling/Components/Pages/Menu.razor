@@ -216,10 +216,20 @@
                 }
             }
 
+
+            await OrderService.CheckForSoldOut(productIds);
+
             int orderId = await OrderService.CreateOrder(userId, tableId, productIds);
             selectedProducts.Clear();
             Navigation.NavigateTo($"/account/orders/{orderId}");
         }
+       
+        catch (InvalidOperationException ex)
+        {
+            orderError = ex.Message;
+        }
+        
+
         catch (DbException)
         {
             orderError = "Bestillingen kunne ikke gemmes";
