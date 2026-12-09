@@ -54,10 +54,24 @@ public class IngredientRepository : IIngredientRepository, IStockStore
         command.Parameters.AddWithValue("@id", ingredientId);
 
         object? result = await command.ExecuteScalarAsync();
-        if (result is null || result is DBNull)
-        {
-            return 0;
-        }
         return Convert.ToInt32(result);
+    }
+    public async Task<bool> Consume(int ingredientId, int amount)
+    {
+        using MySqlConnection connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync();
+
+        using MySqlCommand command = connection.CreateCommand();
+        command.CommandText = @"
+            UPDATE ingredients 
+            SET amount = amount - @amount
+            WHERE id = @id AND amount >= @amountRequest;
+        ";
+
+        command.Parameters.AddWithValue("@id", ingredientId);
+        command.Parameters.AddWithValue("@amountRequest", amount);
+
+        int rowsAffected = await command.ExecuteNonQueryAsync();
+        return rowsAffected > 0;
     }
 }
