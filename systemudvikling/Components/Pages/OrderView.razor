@@ -35,6 +35,10 @@ else
                     {
                         <p>Intet bord</p>
                     }
+                    @if (order.TableIsOutdoor is bool isOutdoor)
+                    {
+                        <p>@(isOutdoor ? "Outdoor" : "Indoor")</p>
+                    }
                     <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
                     <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
                 </div>

@@ -1,6 +1,6 @@
-﻿using System.Data;
+﻿using MySqlConnector;
+using System.Data;
 using System.Data.Common;
-using MySqlConnector;
 using systemudvikling.Models;
 using systemudvikling.Tools.game_match_api.tools;
 
@@ -36,7 +36,7 @@ namespace systemudvikling.Repositories
 			using MySqlCommand command = connection.CreateCommand();
 			command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
-				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
+				       o.table_id, t.`number` AS table_number, t.is_outdoor AS table_is_outdoor, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
@@ -86,6 +86,7 @@ namespace systemudvikling.Repositories
 			int statusNameColumn = reader.GetOrdinal("status_name");
 			int tableIdColumn = reader.GetOrdinal("table_id");
 			int tableNumberColumn = reader.GetOrdinal("table_number");
+			int tableIsOutdoorColumn = reader.GetOrdinal("table_is_outdoor");
 			int createdAtColumn = reader.GetOrdinal("created_at");
 			int updatedAtColumn = reader.GetOrdinal("updated_at");
 			Order order = new Order();
@@ -114,6 +115,10 @@ namespace systemudvikling.Repositories
 			if (!reader.IsDBNull(tableNumberColumn))
 			{
 				order.TableNumber = reader.GetInt32(tableNumberColumn);
+			}
+			if (!reader.IsDBNull(tableIsOutdoorColumn))
+			{
+				order.TableIsOutdoor = reader.GetBoolean(tableIsOutdoorColumn);
 			}
 			order.CreatedAt = reader.GetDateTime(createdAtColumn);
 			order.UpdatedAt = reader.GetDateTime(updatedAtColumn);
@@ -164,7 +169,7 @@ namespace systemudvikling.Repositories
 			using MySqlCommand command = connection.CreateCommand();
 			command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
-				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
+				       o.table_id, t.`number` AS table_number, t.is_outdoor AS table_is_outdoor, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
@@ -219,7 +224,7 @@ namespace systemudvikling.Repositories
 			using MySqlCommand command = connection.CreateCommand();
 			command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
-				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
+				       o.table_id, t.`number` AS table_number, t.is_outdoor AS table_is_outdoor, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
@@ -300,11 +305,7 @@ namespace systemudvikling.Repositories
 			}
 			return tables;
 		}
-		///<author>Lasse</author>
-		//public Task CreateOrder(int userId, int statusId, int tableId, List<int> productIds)
-		//{
 
-		//}
 		public async Task<int> CreateOrder(int userId, int statusId, int tableId, List<int> productIds)
 		{
 			int[] orderProductIds = productIds.ToArray();
