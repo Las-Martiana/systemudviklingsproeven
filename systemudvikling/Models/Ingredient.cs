@@ -3,6 +3,7 @@
     public interface IStockStore
     {
         Task<int> GetStock(int ingredientId);
+        Task<bool> Consume(int ingredientId, int amount);
     }
     public class Ingredient
     {
@@ -25,6 +26,11 @@
         public async Task<int> GetStock()
         {
             return await _store.GetStock(Id);
+        }
+
+        public async Task<bool> Consume(int amount)
+        {
+            return await _store.Consume(Id, amount);
         }
     }
 }
