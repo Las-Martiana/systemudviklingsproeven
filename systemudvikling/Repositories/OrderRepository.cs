@@ -37,7 +37,7 @@ namespace systemudvikling.Repositories
             using MySqlCommand command = connection.CreateCommand();
             command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
-				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
+				       o.table_id, t.`number` AS table_number, t.is_outdoor AS table_is_outdoor, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
@@ -48,124 +48,129 @@ namespace systemudvikling.Repositories
 				WHERE o.id = @orderId;
 			";
 
-            MySqlParameter orderIdParameter = command.CreateParameter();
-            orderIdParameter.ParameterName = "@orderId";
-            orderIdParameter.Value = orderId;
-            orderIdParameter.DbType = DbType.Int32;
-            command.Parameters.Add(orderIdParameter);
+			MySqlParameter orderIdParameter = command.CreateParameter();
+			orderIdParameter.ParameterName = "@orderId";
+			orderIdParameter.Value = orderId;
+			orderIdParameter.DbType = DbType.Int32;
+			command.Parameters.Add(orderIdParameter);
 
-            using MySqlDataReader reader = await command.ExecuteReaderAsync();
-            int orderIdColumn = reader.GetOrdinal("order_id");
-            Order? order = null;
+			using MySqlDataReader reader = await command.ExecuteReaderAsync();
+			int orderIdColumn = reader.GetOrdinal("order_id");
+			Order? order = null;
 
-            while (await reader.ReadAsync())
-            {
-                if (reader.GetInt32(orderIdColumn) != orderId)
-                {
-                    return null;
-                }
+			while (await reader.ReadAsync())
+			{
+				if (reader.GetInt32(orderIdColumn) != orderId)
+				{
+					return null;
+				}
 
-                if (order == null)
-                {
-                    order = MapOrder(reader, orderId);
-                }
+				if (order == null)
+				{
+					order = MapOrder(reader, orderId);
+				}
 
-                Product? product = MapProduct(reader);
-                if (product != null)
-                {
-                    order.Products.Add(product);
-                }
-            }
+				Product? product = MapProduct(reader);
+				if (product != null)
+				{
+					order.Products.Add(product);
+				}
+			}
 
-            return order;
-        }
+			return order;
+		}
 
-        private static Order MapOrder(DbDataReader reader, int orderId)
-        {
-            int userIdColumn = reader.GetOrdinal("user_id");
-            int statusIdColumn = reader.GetOrdinal("status_id");
-            int statusNameColumn = reader.GetOrdinal("status_name");
-            int tableIdColumn = reader.GetOrdinal("table_id");
-            int tableNumberColumn = reader.GetOrdinal("table_number");
-            int createdAtColumn = reader.GetOrdinal("created_at");
-            int updatedAtColumn = reader.GetOrdinal("updated_at");
-            Order order = new Order();
-            order.Id = orderId;
-            order.Paid = reader.GetBoolean(reader.GetOrdinal("paid"));
+		private static Order MapOrder(DbDataReader reader, int orderId)
+		{
+			int userIdColumn = reader.GetOrdinal("user_id");
+			int statusIdColumn = reader.GetOrdinal("status_id");
+			int statusNameColumn = reader.GetOrdinal("status_name");
+			int tableIdColumn = reader.GetOrdinal("table_id");
+			int tableNumberColumn = reader.GetOrdinal("table_number");
+			int tableIsOutdoorColumn = reader.GetOrdinal("table_is_outdoor");
+			int createdAtColumn = reader.GetOrdinal("created_at");
+			int updatedAtColumn = reader.GetOrdinal("updated_at");
+			Order order = new Order();
+			order.Id = orderId;
+			order.Paid = reader.GetBoolean(reader.GetOrdinal("paid"));
 
-            if (!reader.IsDBNull(userIdColumn))
-            {
-                order.UserId = reader.GetInt32(userIdColumn);
-            }
+			if (!reader.IsDBNull(userIdColumn))
+			{
+				order.UserId = reader.GetInt32(userIdColumn);
+			}
 
-            if (!reader.IsDBNull(statusIdColumn))
-            {
-                order.StatusId = reader.GetInt32(statusIdColumn);
-            }
+			if (!reader.IsDBNull(statusIdColumn))
+			{
+				order.StatusId = reader.GetInt32(statusIdColumn);
+			}
 
-            if (!reader.IsDBNull(statusNameColumn))
-            {
-                order.StatusName = reader.GetString(statusNameColumn);
-            }
+			if (!reader.IsDBNull(statusNameColumn))
+			{
+				order.StatusName = reader.GetString(statusNameColumn);
+			}
 
-            if (!reader.IsDBNull(tableIdColumn))
-            {
-                order.TableId = reader.GetInt32(tableIdColumn);
-            }
-            if (!reader.IsDBNull(tableNumberColumn))
-            {
-                order.TableNumber = reader.GetInt32(tableNumberColumn);
-            }
-            order.CreatedAt = reader.GetDateTime(createdAtColumn);
-            order.UpdatedAt = reader.GetDateTime(updatedAtColumn);
+			if (!reader.IsDBNull(tableIdColumn))
+			{
+				order.TableId = reader.GetInt32(tableIdColumn);
+			}
+			if (!reader.IsDBNull(tableNumberColumn))
+			{
+				order.TableNumber = reader.GetInt32(tableNumberColumn);
+			}
+			if (!reader.IsDBNull(tableIsOutdoorColumn))
+			{
+				order.TableIsOutdoor = reader.GetBoolean(tableIsOutdoorColumn);
+			}
+			order.CreatedAt = reader.GetDateTime(createdAtColumn);
+			order.UpdatedAt = reader.GetDateTime(updatedAtColumn);
 
-            return order;
-        }
+			return order;
+		}
 
-        private static Product? MapProduct(DbDataReader reader)
-        {
-            int productIdColumn = reader.GetOrdinal("product_id");
-            if (reader.IsDBNull(productIdColumn))
-            {
-                return null;
-            }
+		private static Product? MapProduct(DbDataReader reader)
+		{
+			int productIdColumn = reader.GetOrdinal("product_id");
+			if (reader.IsDBNull(productIdColumn))
+			{
+				return null;
+			}
 
-            int productNameColumn = reader.GetOrdinal("product_name");
-            int productDescriptionColumn = reader.GetOrdinal("product_description");
-            int productPriceColumn = reader.GetOrdinal("product_price");
-            int productCategoryIdColumn = reader.GetOrdinal("product_category_id");
-            Product product = new Product();
-            product.Id = reader.GetInt32(productIdColumn);
+			int productNameColumn = reader.GetOrdinal("product_name");
+			int productDescriptionColumn = reader.GetOrdinal("product_description");
+			int productPriceColumn = reader.GetOrdinal("product_price");
+			int productCategoryIdColumn = reader.GetOrdinal("product_category_id");
+			Product product = new Product();
+			product.Id = reader.GetInt32(productIdColumn);
 
-            if (!reader.IsDBNull(productNameColumn))
-            {
-                product.Name = reader.GetString(productNameColumn);
-            }
-            if (!reader.IsDBNull(productDescriptionColumn))
-            {
-                product.Description = reader.GetString(productDescriptionColumn);
-            }
-            if (!reader.IsDBNull(productPriceColumn))
-            {
-                product.Price = reader.GetInt32(productPriceColumn);
-            }
-            if (!reader.IsDBNull(productCategoryIdColumn))
-            {
-                product.ProductCategoryId = reader.GetInt32(productCategoryIdColumn);
-            }
+			if (!reader.IsDBNull(productNameColumn))
+			{
+				product.Name = reader.GetString(productNameColumn);
+			}
+			if (!reader.IsDBNull(productDescriptionColumn))
+			{
+				product.Description = reader.GetString(productDescriptionColumn);
+			}
+			if (!reader.IsDBNull(productPriceColumn))
+			{
+				product.Price = reader.GetInt32(productPriceColumn);
+			}
+			if (!reader.IsDBNull(productCategoryIdColumn))
+			{
+				product.ProductCategoryId = reader.GetInt32(productCategoryIdColumn);
+			}
 
-            return product;
-        }
+			return product;
+		}
 
-        public async Task<List<Order>> GetOrderHistoryByUserID(int userId)
-        {
-            using MySqlConnection connection = _connectionFactory.CreateConnection();
-            await connection.OpenAsync();
+		public async Task<List<Order>> GetOrderHistoryByUserID(int userId)
+		{
+			using MySqlConnection connection = _connectionFactory.CreateConnection();
+			await connection.OpenAsync();
 
-            using MySqlCommand command = connection.CreateCommand();
-            command.CommandText = @"
+			using MySqlCommand command = connection.CreateCommand();
+			command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
-				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
+				       o.table_id, t.`number` AS table_number, t.is_outdoor AS table_is_outdoor, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
@@ -220,7 +225,7 @@ namespace systemudvikling.Repositories
             using MySqlCommand command = connection.CreateCommand();
             command.CommandText = @"
 				SELECT o.id AS order_id, o.user_id, o.paid, o.status_id, s.name AS status_name,
-				       o.table_id, t.`number` AS table_number, o.created_at, o.updated_at,
+				       o.table_id, t.`number` AS table_number, t.is_outdoor AS table_is_outdoor, o.created_at, o.updated_at,
 				       p.id AS product_id, p.name AS product_name, p.description AS product_description,
 				       p.price AS product_price, p.product_category_id
 				FROM orders AS o
@@ -290,37 +295,33 @@ namespace systemudvikling.Repositories
 			ORDER BY number
 			";
 
-            using MySqlDataReader reader = await command.ExecuteReaderAsync();
-            List<Table> tables = new List<Table>();
-            while (await reader.ReadAsync())
-            {
-                Table table = new Table();
-                table.Id = reader.GetInt32("id");
-                table.Number = reader.GetInt32("number");
-                tables.Add(table);
-            }
-            return tables;
-        }
-        ///<author>Lasse</author>
-        //public Task CreateOrder(int userId, int statusId, int tableId, List<int> productIds)
-        //{
+			using MySqlDataReader reader = await command.ExecuteReaderAsync();
+			List<Table> tables = new List<Table>();
+			while (await reader.ReadAsync())
+			{
+				Table table = new Table();
+				table.Id = reader.GetInt32("id");
+				table.Number = reader.GetInt32("number");
+				tables.Add(table);
+			}
+			return tables;
+		}
 
-        //}
-        public async Task<int> CreateOrder(int userId, int statusId, int tableId, List<int> productIds)
-        {
-            int[] orderProductIds = productIds.ToArray();
-            if (orderProductIds.Length == 0)
-            {
-                throw new ArgumentException("Bestillingen skal indeholde mindst ét produkt.", nameof(productIds));
-            }
+		public async Task<int> CreateOrder(int userId, int statusId, int tableId, List<int> productIds)
+		{
+			int[] orderProductIds = productIds.ToArray();
+			if (orderProductIds.Length == 0)
+			{
+				throw new ArgumentException("Bestillingen skal indeholde mindst ét produkt.", nameof(productIds));
+			}
 
-            await using MySqlConnection connection = _connectionFactory.CreateConnection();
-            await connection.OpenAsync();
-            await using MySqlTransaction transaction = await connection.BeginTransactionAsync();
+			await using MySqlConnection connection = _connectionFactory.CreateConnection();
+			await connection.OpenAsync();
+			await using MySqlTransaction transaction = await connection.BeginTransactionAsync();
 
-            using MySqlCommand orderCommand = connection.CreateCommand();
-            orderCommand.Transaction = transaction;
-            orderCommand.CommandText = @"
+			using MySqlCommand orderCommand = connection.CreateCommand();
+			orderCommand.Transaction = transaction;
+			orderCommand.CommandText = @"
 				INSERT INTO orders (user_id, status_id, table_id)
 				VALUES (@userId, @statusId, @tableId);
 			";
