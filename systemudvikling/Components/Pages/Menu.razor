@@ -191,6 +191,13 @@
             selectedProducts.Clear();
             Navigation.NavigateTo($"/account/orders/{orderId}");
         }
+        // Anna start (besked ved udsolgt)
+        catch (InvalidOperationException ex)
+        {
+            orderError = ex.Message;
+        }
+        // Anna slut
+
         catch (DbException)
         {
             orderError = "Bestillingen kunne ikke gemmes";
