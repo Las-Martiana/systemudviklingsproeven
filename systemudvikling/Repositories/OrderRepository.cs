@@ -17,6 +17,7 @@ namespace systemudvikling.Repositories
         Task<List<OrderStatus>> GetAllOrderStatuses();
         Task UpdateStatus(int id, OrderStatus status);
 
+        Task<List<(int ProductId, string ProductName, int Stock, int IngredientAmount)>> GetSoldOutDataByProductId(int productId);
     }
 
     public class OrderRepository : IOrderRepository
@@ -317,59 +318,6 @@ namespace systemudvikling.Repositories
             await connection.OpenAsync();
             await using MySqlTransaction transaction = await connection.BeginTransactionAsync();
 
-            /// Anna start (Tjek for udsolgt)
-            List<string> soldOut = new();
-
-            using MySqlCommand readCmd = connection.CreateCommand();
-            readCmd.Transaction = transaction;
-            readCmd.CommandText = @"
-					SELECT p.id, p.name, i.amount, pi.ingredient_amount
-					FROM products p
-					JOIN product_ingredients pi ON pi.product_id = p.id
-					JOIN ingredients i ON i.id = pi.ingredient_id
-                    WHERE p.id = @productId;
-			";
-            MySqlParameter productParam = readCmd.Parameters.Add("@productId", MySqlDbType.Int32);
-
-            foreach (int productId in orderProductIds)
-            {
-                int count = 0;
-                foreach (int id in orderProductIds)
-                {
-                    if (id == productId)
-                    {
-                        count++;
-                    }
-                }
-
-                productParam.Value = productId;
-
-                await using (MySqlDataReader reader = await readCmd.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                    {
-                        int pid = reader.GetInt32("id");
-                        string name = reader.GetString("name");
-                        int stock = reader.GetInt32("amount");
-                        int needed = reader.GetInt32("ingredient_amount") * count;
-
-                        if (orderProductIds.Contains(pid) && stock < needed && !soldOut.Contains(name))
-                        {
-                            soldOut.Add(name);
-                        }
-                    }
-                }
-
-            }
-
-            if (soldOut.Count > 0)
-            {
-                throw new InvalidOperationException($"En eller flere af disse varer er udsolgt(e): {string.Join(", ", soldOut)}");
-            }
-
-            // Anna slut
-
-
             using MySqlCommand orderCommand = connection.CreateCommand();
             orderCommand.Transaction = transaction;
             orderCommand.CommandText = @"
@@ -399,6 +347,40 @@ namespace systemudvikling.Repositories
 
             await transaction.CommitAsync();
             return orderId;
+        }
+
+
+        public async Task<List<(int ProductId, string ProductName, int Stock, int IngredientAmount)>> GetSoldOutDataByProductId(int productId)
+        {
+            List<(int ProductId, string ProductName, int Stock, int IngredientAmount)> rows = new();
+
+            using MySqlConnection connection = _connectionFactory.CreateConnection();
+            await connection.OpenAsync();
+
+            using MySqlCommand readCmd = connection.CreateCommand();
+
+            readCmd.CommandText = @"
+                SELECT p.id, p.name, i.amount, pi.ingredient_amount
+                FROM products p
+                JOIN product_ingredients pi ON pi.product_id = p.id
+                JOIN ingredients i ON i.id = pi.ingredient_id
+                WHERE p.id = @productId;
+                ";
+
+            readCmd.Parameters.Add("@productId", MySqlDbType.Int32).Value = productId;
+
+            await using MySqlDataReader reader = await readCmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                int pid = reader.GetInt32("id");
+                string name = reader.GetString("name");
+                int stock = reader.GetInt32("amount");
+                int ingredientAmount = reader.GetInt32("ingredient_amount");
+
+                rows.Add((pid, name, stock, ingredientAmount));
+            }
+
+            return rows;
         }
     }
 }

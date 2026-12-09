@@ -187,16 +187,19 @@
                 }
             }
 
+
+            await OrderService.CheckForSoldOut(productIds);
+
             int orderId = await OrderService.CreateOrder(userId, tableId, productIds);
             selectedProducts.Clear();
             Navigation.NavigateTo($"/account/orders/{orderId}");
         }
-        // Anna start (besked ved udsolgt)
+       
         catch (InvalidOperationException ex)
         {
             orderError = ex.Message;
         }
-        // Anna slut
+        
 
         catch (DbException)
         {
