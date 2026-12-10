@@ -26,7 +26,7 @@ namespace systemudvikling.Repositories
             await connection.OpenAsync();
 
             const string sql = """
-            SELECT p.id, p.name, p.description, p.price, p.product_category_id,
+            SELECT p.id, p.name, p.description, p.price, p.product_category_id, p.image_url,
                    i.id AS ingredient_id, i.name AS ingredient_name, i.contains_alcohol
             FROM products AS p
             LEFT JOIN product_ingredients AS pi ON pi.product_id = p.id
@@ -37,6 +37,7 @@ namespace systemudvikling.Repositories
             await using MySqlCommand command = new(sql, connection);
             await using MySqlDataReader reader = await command.ExecuteReaderAsync();
 
+            int imageUrlColumn = reader.GetOrdinal("image_url");
             int ingredientIdColumn = reader.GetOrdinal("ingredient_id");
             int ingredientNameColumn = reader.GetOrdinal("ingredient_name");
             int containsAlcoholColumn = reader.GetOrdinal("contains_alcohol");
@@ -54,6 +55,11 @@ namespace systemudvikling.Repositories
                         Price = reader.GetInt32("price"),
                         ProductCategoryId = reader.GetInt32("product_category_id")
                     };
+                    if (!reader.IsDBNull(imageUrlColumn))
+                    {
+                        product.ImageUrl = reader.GetString(imageUrlColumn);
+                    }
+
                     products.Add(product);
                 }
 

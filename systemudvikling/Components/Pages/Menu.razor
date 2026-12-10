@@ -10,103 +10,153 @@
 @inject IOrderService OrderService
 @inject NavigationManager Navigation
 
-<h3>Menu</h3>
+<PageTitle>Menu</PageTitle>
 
 <AgeConfirmationModal @ref="ageConfirmationModal" />
 
-<div class="m-5">
-    @if (tables == null)
-    {
-        <p>Loading tables</p>
-    }
-    else if (tables.Count == 0)
-    {
-        <p>No tables</p>
-    }
-    else
-    {
-        <label for="order-table">Table</label>
-        <select id="order-table" disabled="@isSubmitting" @bind="selectedTableId">
-            <option value="">Select a table</option>
-            @foreach (Table table in tables)
-            {
-                <option value="@table.Id">Table @table.Number</option>
-            }
-        </select>
-    }
-</div>
+<div aria-hidden="true" data-cart-open="@GetCartExpanded()" @onclick="CloseCart" class="pointer-events-none invisible fixed inset-0 z-[35] touch-none bg-black/65 opacity-0 transition-[opacity,visibility] duration-300 ease-in-out data-[cart-open=true]:pointer-events-auto data-[cart-open=true]:visible data-[cart-open=true]:opacity-100 motion-reduce:transition-none lg:hidden"></div>
 
-@if (products is not null)
-{
-    @foreach (Product product in products)
-    {
-        void SelectProduct()
+<section aria-labelledby="menu-heading" class="mx-auto w-full max-w-5xl py-4 sm:py-6">
+    <h1 id="menu-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Menu</h1>
+
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-x-3">
+        @if (products is null)
         {
-            selectedProducts.Add(product);
+            <p class="m-0">Loading products…</p>
         }
-
-        <div class="m-5">
-            <p>@product.Name</p>
-            <p>Id: @product.Id</p>
-            <p>Description: @product.Description</p>
-            <p>Price: @product.Price kr</p>
-            <p>Category: @product.ProductCategoryId</p>
-            <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="SelectProduct">
-               Select 
-            </button>
-        </div>
-    }
-
-    <section class="mt-6">
-        <h4>Selected products</h4>
-        @if (selectedProducts.Count == 0)
+        else if (products.Count == 0)
         {
-            <p>Nothing selected </p>
+            <p class="m-0">No products available</p>
         }
         else
         {
-            int totalPrice = 0;
-
-            <div>
-                @for (int index = 0; index < selectedProducts.Count; index++)
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                @foreach (Product product in products)
                 {
-                    int productIndex = index;
-                    Product product = selectedProducts[productIndex];
-                    totalPrice += product.Price;
-
-                    void DeselectProduct()
+                    void SelectProduct()
                     {
-                        if (productIndex < selectedProducts.Count && selectedProducts[productIndex] == product)
-                        {
-                            selectedProducts.RemoveAt(productIndex);
-                        }
+                        selectedProducts.Add(product);
                     }
 
-                    <div class="flex gap-5">
-                        <div>@product.Name</div>
-                        <div>@product.Price kr</div>
-                        <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="DeselectProduct">Unselect</button>
-                    </div>
+                    <article class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-solid border-slate-300 bg-white text-slate-900 [overflow-wrap:anywhere]">
+                        <img src="@GetProductImageUrl(product)" alt="" loading="lazy" decoding="async" class="block aspect-video w-full shrink-0 border-0 border-b border-solid border-slate-200 object-cover [&[src$='/missing-photo.jpg']]:object-contain" />
+
+                        <div class="flex flex-1 flex-col gap-3 p-5">
+                            <h2 class="m-0 text-lg font-semibold">@product.Name</h2>
+                            @if (!string.IsNullOrWhiteSpace(product.Description))
+                            {
+                                <p class="m-0 text-sm text-slate-700">@product.Description</p>
+                            }
+                            <p class="m-0 text-xs text-slate-600">ID @product.Id · Category @product.ProductCategoryId</p>
+
+                            <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
+                                <span class="whitespace-nowrap font-semibold tabular-nums">@product.Price kr</span>
+                                <button type="button" class="min-h-11 cursor-pointer rounded-lg border border-solid border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 hover:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 [font-family:inherit]" disabled="@isSubmitting" @onclick="SelectProduct">Select</button>
+                            </div>
+                        </div>
+                    </article>
                 }
             </div>
-            <div>
-                <div>
-                    Total
-                </div>
-                <div>
-                    @totalPrice
-                </div>
-            </div>
-            <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="PlaceOrderAsync">Order</button>
-            @if (orderError != null)
-            {
-                <p role="alert">@orderError</p>
-            }
         }
-    </section>
-}
 
+        <div class="contents lg:block lg:min-w-0 lg:self-stretch lg:border-0 lg:border-l lg:border-solid lg:border-slate-200 lg:pl-3">
+            <div class="fixed inset-x-4 bottom-[calc(4rem_+_1px_+_env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-xl sm:inset-x-6 lg:sticky lg:inset-x-auto lg:top-[calc(68px_+_1rem)] lg:bottom-auto lg:z-auto lg:max-w-none">
+                @if (selectedProducts.Count > 0)
+                {
+                    <button type="button" aria-controls="cart" aria-expanded="@GetCartExpanded()" @onclick="ToggleCart" class="peer box-border grid min-h-11 w-full shrink-0 cursor-pointer grid-cols-3 items-center gap-2 rounded-xl border-0 bg-slate-900 px-4 py-2 text-sm font-semibold text-white aria-expanded:rounded-t-none lg:hidden [font-family:inherit]">
+                        <span class="text-left tabular-nums">Items: @selectedProducts.Count</span>
+                        <span class="text-center tabular-nums">@GetCartTotal() kr</span>
+                        @if (isCartOpen)
+                        {
+                            <span class="text-right">Hide cart</span>
+                        }
+                        else
+                        {
+                            <span class="text-right">View cart</span>
+                        }
+                    </button>
+                }
 
+                <section id="cart" aria-labelledby="cart-heading" class="pointer-events-none invisible absolute inset-x-0 bottom-full box-border flex h-[calc(100dvh_-_8rem_-_1px_-_env(safe-area-inset-bottom,0px))] min-w-0 flex-col overflow-y-auto overscroll-contain rounded-t-xl border border-solid border-slate-300 bg-white p-5 text-slate-900 [clip-path:inset(100%_0_0_0)] transition-[clip-path,visibility] duration-300 ease-in-out peer-aria-expanded:pointer-events-auto peer-aria-expanded:visible peer-aria-expanded:[clip-path:inset(0_0_0_0)] motion-reduce:transition-none lg:pointer-events-auto lg:visible lg:static lg:h-[calc(100dvh_-_12rem)] lg:rounded-xl lg:[clip-path:none] lg:transition-none">
+                    <h2 id="cart-heading" class="m-0 mb-4 text-lg font-semibold shrink-0">Cart</h2>
+
+                    @if (selectedProducts.Count == 0)
+                    {
+                        <p class="m-0 shrink-0 text-sm text-slate-700 lg:grow">Nothing selected</p>
+                    }
+                    else
+                    {
+                        <ul class="m-0 grid min-h-16 grow list-none content-start gap-2 overflow-y-auto overscroll-contain p-0">
+                            @for (int index = 0; index < selectedProducts.Count; index++)
+                            {
+                                int productIndex = index;
+                                Product product = selectedProducts[productIndex];
+                                void DeselectProduct()
+                                {
+                                    if (productIndex < selectedProducts.Count && selectedProducts[productIndex] == product)
+                                    {
+                                        selectedProducts.RemoveAt(productIndex);
+                                        if (selectedProducts.Count == 0)
+                                        {
+                                            isCartOpen = false;
+                                        }
+                                    }
+                                }
+
+                                <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-solid border-slate-200 p-3 text-sm">
+                                    <span class="font-semibold [overflow-wrap:anywhere]">@product.Name</span>
+                                    <span class="whitespace-nowrap tabular-nums">@product.Price kr</span>
+                                    <button type="button" class="min-h-11 cursor-pointer justify-self-start rounded-lg border border-solid border-slate-300 bg-white px-3 text-sm text-slate-900 hover:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 [font-family:inherit]" disabled="@isSubmitting" @onclick="DeselectProduct">Unselect</button>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="mt-4 flex flex-wrap justify-between gap-2 border-0 border-t border-solid border-slate-200 pt-4 font-semibold shrink-0">
+                            <span>Total</span>
+                            <span class="whitespace-nowrap tabular-nums">@GetCartTotal() kr</span>
+                        </div>
+                    }
+
+                    <div class="mt-4 shrink-0">
+                        @if (tables is null)
+                        {
+                            <p class="m-0 text-sm">Loading tables…</p>
+                        }
+                        else if (tables.Count == 0)
+                        {
+                            <p class="m-0 text-sm">No tables</p>
+                        }
+                        else
+                        {
+                            <label for="order-table" class="mb-1 block text-sm font-semibold">Table</label>
+                            <select id="order-table" class="box-border block min-h-11 w-full rounded-lg border border-solid border-slate-300 bg-white px-3 text-sm text-slate-900 [font-family:inherit]" disabled="@isSubmitting" @bind="selectedTableId">
+                                <option value="">Select a table</option>
+                                @foreach (Table table in tables)
+                                {
+                                    <option value="@table.Id">Table @table.Number</option>
+                                }
+                            </select>
+                        }
+                    </div>
+
+                    @if (selectedProducts.Count > 0)
+                    {
+                        <button type="button" class="mt-4 min-h-11 w-full cursor-pointer rounded-lg border-0 bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 [font-family:inherit] shrink-0" disabled="@isSubmitting" @onclick="PlaceOrderAsync">Order</button>
+                        @if (orderError != null)
+                        {
+                            <p role="alert" class="m-0 mt-3 text-sm text-red-700 shrink-0">@orderError</p>
+                        }
+                    }
+                </section>
+            </div>
+        </div>
+    </div>
+
+    @if (selectedProducts.Count > 0)
+    {
+        <div aria-hidden="true" class="h-12 lg:hidden"></div>
+    }
+</section>
 
 @code {
     [CascadingParameter]
@@ -117,6 +167,7 @@
 
     private List<Product>? products;
     private readonly List<Product> selectedProducts = new List<Product>();
+    private bool isCartOpen;
     private bool isSubmitting;
     private string? orderError;
 
@@ -154,6 +205,42 @@
                 return;
             }
         }
+    }
+
+    private static string GetProductImageUrl(Product product)
+    {
+        if (string.IsNullOrWhiteSpace(product.ImageUrl))
+        {
+            return "/assets/images/missing-photo.jpg";
+        }
+
+        return product.ImageUrl;
+    }
+
+    private int GetCartTotal()
+    {
+        int total = 0;
+        foreach (Product product in selectedProducts)
+        {
+            total += product.Price;
+        }
+
+        return total;
+    }
+
+    private string GetCartExpanded()
+    {
+        return isCartOpen.ToString().ToLowerInvariant();
+    }
+
+    private void ToggleCart()
+    {
+        isCartOpen = !isCartOpen;
+    }
+
+    private void CloseCart()
+    {
+        isCartOpen = false;
     }
 
     private async Task PlaceOrderAsync()
@@ -221,6 +308,7 @@
 
             int orderId = await OrderService.CreateOrder(userId, tableId, productIds);
             selectedProducts.Clear();
+            isCartOpen = false;
             Navigation.NavigateTo($"/account/orders/{orderId}");
         }
        
