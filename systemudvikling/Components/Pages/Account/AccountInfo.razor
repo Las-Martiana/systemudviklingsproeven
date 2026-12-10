@@ -9,19 +9,19 @@
 @inject IUserService UserService
 @inject NavigationManager Navigation
 
-<PageTitle>Kontoinfo</PageTitle>
+<PageTitle>Account info</PageTitle>
 
 <section aria-labelledby="account-info-heading" class="w-full max-w-3xl py-4 sm:py-6">
-	<h1 id="account-info-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Kontoinfo</h1>
+	<h1 id="account-info-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl"> Account info</h1>
 	<AuthorizeView>
 		<div class="bg-white p-5">
-			<div class="text-sm font-semibold">Brugernavn</div>
+			<div class="text-sm font-semibold">Username</div>
 			<div class="m-0 mt-1">@context.User.FindFirstValue(ClaimTypes.Name)</div>
 			@if (CanDeleteAccount(context.User))
 			{
 				<form method="post" @formname="delete-account" @onsubmit="DeleteAccountAsync">
 					<AntiforgeryToken />
-					<button type="submit" class="mt-4 rounded border border-solid border-red-300 px-3 py-2 text-red-700 cursor-pointer">Slet konto</button>
+					<button type="submit" class="mt-4 rounded border border-solid border-red-300 px-3 py-2 text-red-700 cursor-pointer">Delete account</button>
 				</form>
 			}
 		</div>

@@ -17,20 +17,20 @@
 <div class="m-5">
     @if (tables == null)
     {
-        <p>Henter borde</p>
+        <p>Loading tables</p>
     }
     else if (tables.Count == 0)
     {
-        <p>Ingen borde</p>
+        <p>No tables</p>
     }
     else
     {
-        <label for="order-table">Bord</label>
+        <label for="order-table">Table</label>
         <select id="order-table" disabled="@isSubmitting" @bind="selectedTableId">
-            <option value="">Vælg bord</option>
+            <option value="">Select a table</option>
             @foreach (Table table in tables)
             {
-                <option value="@table.Id">Bord @table.Number</option>
+                <option value="@table.Id">Table @table.Number</option>
             }
         </select>
     }
@@ -48,20 +48,20 @@
         <div class="m-5">
             <p>@product.Name</p>
             <p>Id: @product.Id</p>
-            <p>Beskrivelse: @product.Description</p>
-            <p>Pris: @product.Price kr</p>
-            <p>Kategori: @product.ProductCategoryId</p>
+            <p>Description: @product.Description</p>
+            <p>Price: @product.Price kr</p>
+            <p>Category: @product.ProductCategoryId</p>
             <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="SelectProduct">
-                Vælg
+               Select 
             </button>
         </div>
     }
 
     <section class="mt-6">
-        <h4>Valgte produkter</h4>
+        <h4>Selected products</h4>
         @if (selectedProducts.Count == 0)
         {
-            <p>Inntet valgt</p>
+            <p>Nothing selected </p>
         }
         else
         {
@@ -85,7 +85,7 @@
                     <div class="flex gap-5">
                         <div>@product.Name</div>
                         <div>@product.Price kr</div>
-                        <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="DeselectProduct">Fravælg</button>
+                        <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="DeselectProduct">Unselect</button>
                     </div>
                 }
             </div>
@@ -97,7 +97,7 @@
                     @totalPrice
                 </div>
             </div>
-            <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="PlaceOrderAsync">Bestil</button>
+            <button type="button" class="cursor-pointer" disabled="@isSubmitting" @onclick="PlaceOrderAsync">Order</button>
             @if (orderError != null)
             {
                 <p role="alert">@orderError</p>
@@ -112,6 +112,9 @@
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
+    [SupplyParameterFromQuery(Name = "table")]
+    private string? TableQuery { get; set; }
+
     private List<Product>? products;
     private readonly List<Product> selectedProducts = new List<Product>();
     private bool isSubmitting;
@@ -119,12 +122,38 @@
 
     private List<Table>? tables;
     private int? selectedTableId;
+    private string? previousTableQuery;
     private AgeConfirmationModal? ageConfirmationModal;
 
     protected override async Task OnInitializedAsync()
     {
         products = await ProductService.GetAllProductsAsync();
         tables = await OrderService.GetAllTables();
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (tables == null || TableQuery == previousTableQuery)
+        {
+            return;
+        }
+
+        previousTableQuery = TableQuery;
+        selectedTableId = null;
+
+        if (!int.TryParse(TableQuery, out int tableId))
+        {
+            return;
+        }
+
+        foreach (Table table in tables)
+        {
+            if (table.Id == tableId)
+            {
+                selectedTableId = table.Id;
+                return;
+            }
+        }
     }
 
     private async Task PlaceOrderAsync()
@@ -136,7 +165,7 @@
 
         if (selectedTableId == null)
         {
-            orderError = "Vælg et bord";
+            orderError = "Select table";
             return;
         }
 
@@ -144,7 +173,7 @@
 
         if (AuthenticationStateTask == null)
         {
-            orderError = "Log ind";
+            orderError = "Log in to your account";
             return;
         }
 
@@ -168,7 +197,7 @@
             ClaimsPrincipal user = authenticationState.User;
             if (user.Identity is null || !user.Identity.IsAuthenticated || !int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out int userId))
             {
-                orderError = "Log ind";
+                orderError = "Log in to your account";
                 return;
             }
 
@@ -176,7 +205,7 @@
             {
                 if (ageConfirmationModal == null)
                 {
-                    orderError = "Alderen kunne ikke bekræftes";
+                    orderError = "The age could not be verified";
                     return;
                 }
 
@@ -187,13 +216,23 @@
                 }
             }
 
+
+            await OrderService.CheckForSoldOut(productIds);
+
             int orderId = await OrderService.CreateOrder(userId, tableId, productIds);
             selectedProducts.Clear();
             Navigation.NavigateTo($"/account/orders/{orderId}");
         }
+       
+        catch (InvalidOperationException ex)
+        {
+            orderError = ex.Message;
+        }
+        
+
         catch (DbException)
         {
-            orderError = "Bestillingen kunne ikke gemmes";
+            orderError = "The order could not be saved";
         }
         finally
         {

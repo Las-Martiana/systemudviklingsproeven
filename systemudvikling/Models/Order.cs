@@ -10,6 +10,7 @@
 
 		public int? TableId { get; set; }
 		public int? TableNumber { get; set; }
+		public bool? TableIsOutdoor { get; set; }
 		public DateTime CreatedAt { get; set; }
 		public DateTime UpdatedAt { get; set; }
 
