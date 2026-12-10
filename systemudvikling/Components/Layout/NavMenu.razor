@@ -1,65 +1,40 @@
-﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">systemudvikling</a>
-    </div>
-</div>
+<header class="bg-zinc-800 text-white [&_a]:text-inherit! [&_a]:no-underline!">
+    <div class="mx-auto flex h-14 max-w-[1228px] items-center gap-4 px-4 sm:px-6 lg:h-[68px] lg:gap-6">
+        <a href="" data-enhance-nav="false" class="flex items-center gap-2.5 text-lg font-bold">
+           Himmelbar
+        </a>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All" data-enhance-nav="false">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+        <nav aria-label="Main navigation" class="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-solid border-zinc-200 bg-white px-4 pb-[env(safe-area-inset-bottom)] text-zinc-700 lg:static lg:ml-auto lg:flex lg:h-full lg:items-center lg:gap-6 lg:border-0 lg:bg-transparent lg:p-0 lg:text-white">
+            <NavLink href="menu" Match="NavLinkMatch.All" data-enhance-nav="false" class="mx-auto my-2 box-border flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-lg border border-solid border-transparent text-xs font-semibold [&.active]:border-current focus-visible:outline-none focus-visible:underline! focus-visible:underline-offset-4 lg:m-0 lg:h-10 lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-row lg:gap-2 lg:px-3 lg:text-sm">
+                <span aria-hidden="true" class="block size-6 bg-current [mask:url(/assets/icons/restaurant-svgrepo-com.svg)_center/contain_no-repeat] lg:size-5"></span>
+                Menu
             </NavLink>
-        </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="menu" data-enhance-nav="false">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Menu
-            </NavLink>
-        </div>
-
-  
-
-        <AuthorizeView>
-            <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="login" data-enhance-nav="false">
-                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Login
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="create-account" data-enhance-nav="false">
-                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Create Account
-                    </NavLink>
-                </div>
-            </NotAuthorized>
-            <Authorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="account" data-enhance-nav="false">
-                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Account
-                    </NavLink>
-                </div>
-                <form method="post" action="/api/account/logout">
-                    <AntiforgeryToken />
-                    <div class="nav-item px-3">
-                        <button type="submit">
-                            Log Out
-                        </button>
-                    </div>
-                </form>
-            </Authorized>
-        </AuthorizeView>
-        <AuthorizeView Roles="admin,worker">
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="ordreoversigt" data-enhance-nav="false">
-                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Ordreoversigt
+            <AuthorizeView Roles="admin,worker">
+                <NavLink href="ordreoversigt" data-enhance-nav="false" class="mx-auto my-2 box-border flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-lg border border-solid border-transparent text-xs font-semibold [&.active]:border-current focus-visible:outline-none focus-visible:underline! focus-visible:underline-offset-4 lg:m-0 lg:h-10 lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-row lg:gap-2 lg:px-3 lg:text-sm">
+                    <span aria-hidden="true" class="block size-6 bg-current [mask:url(/assets/icons/edit-backup-svgrepo-com.svg)_center/contain_no-repeat] lg:size-5"></span>
+                    Orders
                 </NavLink>
-            </div>
-        </AuthorizeView>
-    </nav>
-</div>
+            </AuthorizeView>
 
+            <AuthorizeView>
+                <Authorized>
+                    <NavLink href="account" data-enhance-nav="false" class="mx-auto my-2 box-border flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-lg border border-solid border-transparent text-xs font-semibold [&.active]:border-current focus-visible:outline-none focus-visible:underline! focus-visible:underline-offset-4 lg:m-0 lg:h-10 lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-row lg:gap-2 lg:px-3 lg:text-sm">
+                        <span aria-hidden="true" class="block size-6 bg-current [mask:url(/assets/icons/account-svgrepo-com.svg)_center/contain_no-repeat] lg:size-5"></span>
+                        <span class="lg:hidden">Account</span>
+                        <span class="hidden lg:inline">My Account</span>
+                    </NavLink>
+                </Authorized>
+                <NotAuthorized>
+                    <NavLink href="login" Match="NavLinkMatch.All" data-enhance-nav="false" class="mx-auto my-2 box-border flex min-h-12 w-full max-w-20 flex-col items-center justify-center gap-1 rounded-lg border border-solid border-transparent text-xs font-semibold [&.active]:border-current focus-visible:outline-none focus-visible:underline! focus-visible:underline-offset-4 lg:m-0 lg:h-10 lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-row lg:gap-2 lg:px-3 lg:text-sm">
+                        <span aria-hidden="true" class="block size-6 bg-current [mask:url(/assets/icons/account-svgrepo-com.svg)_center/contain_no-repeat] lg:size-5"></span>
+                        <span class="lg:hidden">Account</span>
+                        <span class="hidden lg:inline">Log In</span>
+                    </NavLink>
+                </NotAuthorized>
+            </AuthorizeView>
+        </nav>
+    </div>
+</header>
