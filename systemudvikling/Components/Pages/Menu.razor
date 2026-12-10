@@ -112,6 +112,9 @@
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
+    [SupplyParameterFromQuery(Name = "table")]
+    private string? TableQuery { get; set; }
+
     private List<Product>? products;
     private readonly List<Product> selectedProducts = new List<Product>();
     private bool isSubmitting;
@@ -119,12 +122,38 @@
 
     private List<Table>? tables;
     private int? selectedTableId;
+    private string? previousTableQuery;
     private AgeConfirmationModal? ageConfirmationModal;
 
     protected override async Task OnInitializedAsync()
     {
         products = await ProductService.GetAllProductsAsync();
         tables = await OrderService.GetAllTables();
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (tables == null || TableQuery == previousTableQuery)
+        {
+            return;
+        }
+
+        previousTableQuery = TableQuery;
+        selectedTableId = null;
+
+        if (!int.TryParse(TableQuery, out int tableId))
+        {
+            return;
+        }
+
+        foreach (Table table in tables)
+        {
+            if (table.Id == tableId)
+            {
+                selectedTableId = table.Id;
+                return;
+            }
+        }
     }
 
     private async Task PlaceOrderAsync()
@@ -187,10 +216,20 @@
                 }
             }
 
+
+            await OrderService.CheckForSoldOut(productIds);
+
             int orderId = await OrderService.CreateOrder(userId, tableId, productIds);
             selectedProducts.Clear();
             Navigation.NavigateTo($"/account/orders/{orderId}");
         }
+       
+        catch (InvalidOperationException ex)
+        {
+            orderError = ex.Message;
+        }
+        
+
         catch (DbException)
         {
             orderError = "Bestillingen kunne ikke gemmes";

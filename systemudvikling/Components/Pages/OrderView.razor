@@ -4,11 +4,13 @@
 @using System.Globalization
 @using systemudvikling.Models
 @using systemudvikling.Services
+@using systemudvikling.Components.Modals
 @attribute [Authorize(Roles = "admin,worker")]
 @inject IOrderService orderService
 
 <h3>OrderView</h3>
 
+<StatusConfirmationModal @ref="statusConfirmationModal" />
 
 @if (orders is null)
 {
@@ -35,6 +37,10 @@ else
                     {
                         <p>Intet bord</p>
                     }
+                    @if (order.TableIsOutdoor is bool isOutdoor)
+                    {
+                        <p>@(isOutdoor ? "Outdoor" : "Indoor")</p>
+                    }
                     <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
                     <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
                 </div>
@@ -54,6 +60,7 @@ else
 @code {
     private List<Order>? orders;
     private List<OrderStatus> statuses = new();
+    private StatusConfirmationModal? statusConfirmationModal;
 
     protected override async Task OnInitializedAsync()
     {
@@ -63,6 +70,14 @@ else
     ///<author>Lasse</author>
     private async Task ChangeStatus(Order order, OrderStatus status)
     {
+
+        bool confirmed = await statusConfirmationModal.ShowAsync();
+
+        if (!confirmed)
+        {
+            return;
+        }
+
         await orderService.UpdateStatus(order.Id, status);
         Order? updatedOrder = await orderService.GetOrderByOrderId(order.Id);
         if (updatedOrder is not null)
