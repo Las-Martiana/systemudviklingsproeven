@@ -15,11 +15,11 @@
 </NavLink>
 @if (orders is not null)
 {
-    <h2>Ordrehistorik</h2>
+    <h2>Order history</h2>
 
     if (orders.Count == 0)
     {
-        <p>Ingen order</p>
+        <p>No orders have been placed</p>
     }
     else
     {
@@ -40,11 +40,11 @@
                     <div class="my-2 text-sm">
                         @if (order.TableNumber is int tableNumber)
                         {
-                            <p>Bord @tableNumber</p>
+                            <p>Table @tableNumber</p>
                         }
                         else
                         {
-                            <p>Intet bord</p>
+                            <p>No table</p>
                         }
                         <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
                         <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>

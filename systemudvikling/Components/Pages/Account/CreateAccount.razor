@@ -4,9 +4,9 @@
 @inject IUserService UserService
 @inject NavigationManager Navigation
 
-<PageTitle>Opret konto</PageTitle>
+<PageTitle>Create account</PageTitle>
 
-<h1 class="text-2xl">Opret konto</h1>
+<h1 class="text-2xl">Create account</h1>
 
 @if (error != null)
 {
@@ -16,14 +16,14 @@
 <form method="post" @formname="create-account" @onsubmit="CreateAccountAsync" class="grid max-w-sm gap-4">
     <AntiforgeryToken />
     <div class="grid gap-1">
-        <label for="username">Brugernavn</label>
+        <label for="username">Username</label>
         <input id="username" name="username" type="text" value="@Username" required class="rounded border p-2" />
     </div>
     <div class="grid gap-1">
-        <label for="password">Adgangskode</label>
+        <label for="password">Password</label>
         <input id="password" name="password" type="password" required class="rounded border p-2" />
     </div>
-    <button type="submit" class="cursor-pointer rounded bg-indigo-700 px-4 py-2 text-white">Opret konto</button>
+    <button type="submit" class="cursor-pointer rounded bg-indigo-700 px-4 py-2 text-white">Create account</button>
 </form>
 
 @code {
@@ -39,14 +39,14 @@
     {
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
-            error = "Udfyld brugernavn og adgangskode";
+            error = "Please enter your username and password";
             return;
         }
 
         bool created = await UserService.CreateNewUserAccount(Username, Password);
         if (!created)
         {
-            error = "Kunne ikke oprettes";
+            error = "Account could not be created";
             return;
         }
 
