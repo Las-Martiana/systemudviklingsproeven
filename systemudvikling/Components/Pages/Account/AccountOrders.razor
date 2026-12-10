@@ -10,60 +10,59 @@
 
 <PageTitle>Account Orders</PageTitle>
 
-<NavLink class="">
+<section aria-labelledby="order-history-heading" class="mx-auto w-full max-w-xl py-4 sm:py-6">
+    <h1 id="order-history-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Order history</h1>
 
-</NavLink>
-@if (orders is not null)
-{
-    <h2>Order history</h2>
-
-    if (orders.Count == 0)
+    @if (orders is not null)
     {
-        <p>No orders have been placed</p>
-    }
-    else
-    {
-        <div class="w-full max-w-3xl py-4 sm:py-6 grid gap-4 md:grid-cols-2">
-            @foreach (Order order in orders)
-            {
-                string orderUrl = $"/account/orders/{order.Id}";
-                <NavLink data-enhance-nav="false" href="@orderUrl" class="border border-solid hover:border-red-500 p-5 rounded-xl">
-                    <div class="mb-5">
-                        Orders #@order.Id
-                    </div>
-                    @if (!string.IsNullOrWhiteSpace(order.StatusName))
-                    {
-                        <span>@order.StatusName</span>
-                    }
-                    <span>Paid: @order.Paid</span>
-
-                    <div class="my-2 text-sm">
-                        @if (order.TableNumber is int tableNumber)
+        if (orders.Count == 0)
+        {
+            <p>No orders have been placed</p>
+        }
+        else
+        {
+            <div class="grid grid-cols-1 gap-4">
+                @foreach (Order order in orders)
+                {
+                    string orderUrl = $"/account/orders/{order.Id}";
+                    <NavLink data-enhance-nav="false" href="@orderUrl" class="box-border block w-full rounded-xl border border-solid border-slate-300 bg-white p-5 text-slate-900! no-underline [overflow-wrap:anywhere] hover:border-indigo-500">
+                        <div class="mb-5 text-lg font-semibold">
+                            Orders #@order.Id
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(order.StatusName))
                         {
-                            <p>Table @tableNumber</p>
+                            <span>@order.StatusName</span>
                         }
-                        else
-                        {
-                            <p>No table</p>
-                        }
-                        <p>Created @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
-                        <p>Last Updated @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
-                    </div>
+                        <span>Paid: @order.Paid</span>
 
-                    @if (order.Products.Count > 0)
-                    {
-                        <ul>
-                            @foreach (Product product in order.Products)
+                        <div class="my-2 text-sm">
+                            @if (order.TableNumber is int tableNumber)
                             {
-                                <li>@product.Name</li>
+                                <p>Table @tableNumber</p>
                             }
-                        </ul>
-                    }
-                </NavLink>
-            }
-        </div>
+                            else
+                            {
+                                <p>No table</p>
+                            }
+                            <p>Created @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                            <p>Last Updated @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                        </div>
+
+                        @if (order.Products.Count > 0)
+                        {
+                            <ul>
+                                @foreach (Product product in order.Products)
+                                {
+                                    <li>@product.Name</li>
+                                }
+                            </ul>
+                        }
+                    </NavLink>
+                }
+            </div>
+        }
     }
-}
+</section>
 
 
 @code {

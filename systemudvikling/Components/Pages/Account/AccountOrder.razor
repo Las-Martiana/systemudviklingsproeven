@@ -10,19 +10,19 @@
 
 <PageTitle>Order details</PageTitle>
 
-<section class="w-full max-w-3xl py-4 sm:py-6">
+<section aria-labelledby="order-details-heading" class="mx-auto w-full max-w-xl py-4 sm:py-6">
     @if (order is null)
     {
-        <h1 class="m-0 mb-4 text-2xl">Orders</h1>
+        <h1 id="order-details-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Orders</h1>
         <p>The order is not available</p>
     }
     else
     {
         long totalPrice = 0;
 
-        <h1 class="m-0 mb-6 text-2xl font-semibold">Order number: @order.Id</h1>
+        <h1 id="order-details-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Order number: @order.Id</h1>
 
-        <div class="rounded-xl border border-solid bg-white p-5">
+        <div class="rounded-xl border border-solid border-slate-300 bg-white p-5 text-slate-900">
             <dl class="m-0 grid gap-4 sm:grid-cols-2">
                 <div>
                     <dt class="text-lg font-semibold">Status</dt>
@@ -85,7 +85,7 @@
                     {
                         totalPrice += product.Price;
                         <li class="flex justify-between gap-4">
-                            <span>@product.Name</span>
+                            <span class="min-w-0 [overflow-wrap:anywhere]">@product.Name</span>
                             <span class="whitespace-nowrap tabular-nums">@product.Price kr</span>
                         </li>
                     }

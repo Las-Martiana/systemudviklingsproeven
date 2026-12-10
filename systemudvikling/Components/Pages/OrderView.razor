@@ -8,55 +8,75 @@
 @attribute [Authorize(Roles = "admin,worker")]
 @inject IOrderService orderService
 
-<h3>Order View</h3>
+<PageTitle>Orders</PageTitle>
 
 <StatusConfirmationModal @ref="statusConfirmationModal" />
 
-@if (orders is null)
-{
-    <p>Loading..</p>
+<section aria-labelledby="orders-heading" class="mx-auto w-full max-w-xl py-4 sm:py-6">
+    <h1 id="orders-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Orders</h1>
 
-			}
-else if (orders.Count == 0)
-{
-	<p>No orders.</p>
-}
-else
-{
-        @foreach (Order order in orders)
-        {
-            <div>
-                Order #@order.Id
-                Status #@order.StatusName
-                <div class="my-2 text-sm">
-                    @if (order.TableNumber is int tableNumber)
-                    {
-                        <p>Bord @tableNumber</p>
-                    }
-                    else
-                    {
-                        <p>No table</p>
-                    }
-                    @if (order.TableIsOutdoor is bool isOutdoor)
-                    {
-                        <p>@(isOutdoor ? "Outdoor" : "Indoor")</p>
-                    }
-                    <p>Created @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
-                    <p>Last updated @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
-                </div>
-                <ul>
-                    @foreach (Product product in order.Products)
-                    {
-                        <li>@product.Name</li>
-                    }
-                </ul>
-                @foreach (OrderStatus status in statuses)
-                {
-                    <button @onclick="()=> ChangeStatus(order, status)">@status.Name</button>
-                }
-            </div>
-        }
-}
+    @if (orders is null)
+    {
+        <p>Loading orders…</p>
+    }
+    else if (orders.Count == 0)
+    {
+        <p>No orders.</p>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 gap-4">
+            @foreach (Order order in orders)
+            {
+                <article class="rounded-xl border border-solid border-slate-300 bg-white p-5 text-slate-900 [overflow-wrap:anywhere]">
+                    <h2 class="m-0 text-lg font-semibold">Order #@order.Id</h2>
+                    <p class="m-0 mt-1 text-slate-700">Status: @order.StatusName</p>
+
+                    <div class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+                        @if (order.TableNumber is int tableNumber)
+                        {
+                            <span>Table @tableNumber</span>
+                        }
+                        else
+                        {
+                            <span>No table</span>
+                        }
+                        @if (order.TableIsOutdoor == true)
+                        {
+                            <span>Outdoor</span>
+                        }
+                        else if (order.TableIsOutdoor == false)
+                        {
+                            <span>Indoor</span>
+                        }
+                        <span class="sm:col-start-1">Created @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</span>
+                        <span>Last updated @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</span>
+                    </div>
+
+                    <ul class="my-4 space-y-1 pl-5 text-sm">
+                        @foreach (Product product in order.Products)
+                        {
+                            <li>@product.Name</li>
+                        }
+                    </ul>
+
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (OrderStatus status in statuses)
+                        {
+                            Task SelectStatusAsync()
+                            {
+                                return ChangeStatus(order, status);
+                            }
+
+                            <button type="button" class="min-h-11 cursor-pointer rounded-lg border border-solid border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 hover:border-indigo-500 [font-family:inherit]" @onclick="SelectStatusAsync">@status.Name</button>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
 @code {
     private List<Order>? orders;
     private List<OrderStatus> statuses = new();

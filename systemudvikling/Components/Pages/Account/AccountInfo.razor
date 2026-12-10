@@ -11,12 +11,12 @@
 
 <PageTitle>Account info</PageTitle>
 
-<section aria-labelledby="account-info-heading" class="w-full max-w-3xl py-4 sm:py-6">
-	<h1 id="account-info-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl"> Account info</h1>
+<section aria-labelledby="account-info-heading" class="mx-auto w-full max-w-xl py-4 sm:py-6">
+	<h1 id="account-info-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Account info</h1>
 	<AuthorizeView>
-		<div class="bg-white p-5">
+		<div class="rounded-xl border border-solid border-slate-300 bg-white p-5 text-slate-900">
 			<div class="text-sm font-semibold">Username</div>
-			<div class="m-0 mt-1">@context.User.FindFirstValue(ClaimTypes.Name)</div>
+			<div class="m-0 mt-1 [overflow-wrap:anywhere]">@context.User.FindFirstValue(ClaimTypes.Name)</div>
 			@if (CanDeleteAccount(context.User))
 			{
 				<form method="post" @formname="delete-account" @onsubmit="DeleteAccountAsync">

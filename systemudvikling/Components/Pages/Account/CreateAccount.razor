@@ -6,25 +6,31 @@
 
 <PageTitle>Create account</PageTitle>
 
-<h1 class="text-2xl">Create account</h1>
+<section aria-labelledby="create-account-heading" class="mx-auto w-full max-w-md py-8 sm:py-12">
+    <h1 id="create-account-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Create account</h1>
 
-@if (error != null)
-{
-    <p>@error</p>
-}
+    @if (error != null)
+    {
+        <p role="alert" class="m-0 mb-5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">@error</p>
+    }
 
-<form method="post" @formname="create-account" @onsubmit="CreateAccountAsync" class="grid max-w-sm gap-4">
-    <AntiforgeryToken />
-    <div class="grid gap-1">
-        <label for="username">Username</label>
-        <input id="username" name="username" type="text" value="@Username" required class="rounded border p-2" />
+    <form method="post" @formname="create-account" @onsubmit="CreateAccountAsync" class="grid gap-5">
+        <AntiforgeryToken />
+        <div class="grid gap-2">
+            <label for="username" class="text-sm font-semibold text-slate-800">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" value="@Username" required class="box-border min-h-12 w-full min-w-0 rounded-lg border border-solid border-slate-400 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-800 [font-family:inherit]" />
+        </div>
+        <div class="grid gap-2">
+            <label for="password" class="text-sm font-semibold text-slate-800">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" required class="box-border min-h-12 w-full min-w-0 rounded-lg border border-solid border-slate-400 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-800 [font-family:inherit]" />
+        </div>
+        <button type="submit" class="mt-1 min-h-12 w-full cursor-pointer rounded-lg border-0 bg-zinc-800 px-4 py-2 text-base font-semibold text-white hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-800 active:bg-zinc-900 [font-family:inherit]">Create account</button>
+    </form>
+
+    <div class="mt-4 text-sm">
+        <NavLink href="/login" data-enhance-nav="false" class="box-border flex min-h-11 w-full items-center justify-center rounded-lg border border-solid border-zinc-400 bg-white px-4 font-semibold text-zinc-800! no-underline hover:border-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-800">Log in</NavLink>
     </div>
-    <div class="grid gap-1">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" required class="rounded border p-2" />
-    </div>
-    <button type="submit" class="cursor-pointer rounded bg-indigo-700 px-4 py-2 text-white">Create account</button>
-</form>
+</section>
 
 @code {
     [SupplyParameterFromForm(Name = "username", FormName = "create-account")]
