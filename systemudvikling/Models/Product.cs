@@ -12,9 +12,9 @@
         {
             get
             {
-                foreach (ProductIngredient ingredient in Ingredients)
+                foreach (ProductIngredient pi in Ingredients)
                 {
-                    if (ingredient.ContainsAlcohol)
+                    if (pi.ContainsAlcohol)
                     {
                         return true;
                     }
@@ -23,11 +23,33 @@
             }
         }
 
+        public async Task<Dictionary<int, bool>> Consume()
+        {
+            Dictionary<int, bool> result = new();
+
+            foreach (ProductIngredient pi in Ingredients)
+            {
+                if (pi.Ingredient == null)
+                {
+                    result[pi.Id] = false;
+                    continue;
+                }
+
+                bool status = await pi.Ingredient.Consume(pi.amount);
+                result[pi.Id] = status;
+            }
+
+            return result;
+        }
+
         public class ProductIngredient
         {
             public int Id { get; set; }
             public string Name { get; set; } = string.Empty;
             public bool ContainsAlcohol { get; set; }
+            public int amount { get; set; }
+            public Ingredient? Ingredient { get; set; }
         }
+
     }
 }

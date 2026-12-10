@@ -7,14 +7,14 @@ namespace systemudvikling.Services
     /// </summary>
     public interface IIngredientService
     {
-        Task<List<Ingredient>> GetAll();
+        Task<List<Ingredient>> GetAllAsync();
     }
     /// <summary>
     /// Service definer selv hvilken data et repository skal kunne servere til den.
     /// </summary>
     public interface IIngredientRepository
     {
-        Task<List<IngredientRecord>> GetAll();
+        Task<List<IngredientRecord>> GetAllAsync();
     }
     /// <summary>
     /// Service definer selv hvilken datatype den har brug for at modtage.
@@ -35,7 +35,7 @@ namespace systemudvikling.Services
             _repo = repo;
         }
 
-        public async Task<List<Ingredient>> GetAll()
+        public async Task<List<Ingredient>> GetAllAsync()
         {
             List<IngredientRecord> data = await _repo.GetAll();
             List<Ingredient> allIngredients = new();

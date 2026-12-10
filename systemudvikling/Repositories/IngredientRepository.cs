@@ -14,7 +14,7 @@ public class IngredientRepository : IIngredientRepository, IStockStore
         _connectionFactory = connectionFactory;
     }
 
-    public async Task<List<IngredientRecord>> GetAll()
+    public async Task<List<IngredientRecord>> GetAllAsync()
     {
         List<IngredientRecord> record = new();
 
@@ -65,11 +65,11 @@ public class IngredientRepository : IIngredientRepository, IStockStore
         command.CommandText = @"
             UPDATE ingredients 
             SET amount = amount - @amount
-            WHERE id = @id AND amount >= @amountRequest;
+            WHERE id = @id AND amount >= @amount;
         ";
 
         command.Parameters.AddWithValue("@id", ingredientId);
-        command.Parameters.AddWithValue("@amountRequest", amount);
+        command.Parameters.AddWithValue("@amount", amount);
 
         int rowsAffected = await command.ExecuteNonQueryAsync();
         return rowsAffected > 0;
