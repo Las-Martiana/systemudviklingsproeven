@@ -29,13 +29,13 @@
                 string orderUrl = $"/account/orders/{order.Id}";
                 <NavLink data-enhance-nav="false" href="@orderUrl" class="border border-solid hover:border-red-500 p-5 rounded-xl">
                     <div class="mb-5">
-                        Ordre #@order.Id
+                        Orders #@order.Id
                     </div>
                     @if (!string.IsNullOrWhiteSpace(order.StatusName))
                     {
                         <span>@order.StatusName</span>
                     }
-                    <span>betalt: @order.Paid</span>
+                    <span>Paid: @order.Paid</span>
 
                     <div class="my-2 text-sm">
                         @if (order.TableNumber is int tableNumber)
@@ -46,8 +46,8 @@
                         {
                             <p>No table</p>
                         }
-                        <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
-                        <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                        <p>Created @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                        <p>Last Updated @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
                     </div>
 
                     @if (order.Products.Count > 0)
