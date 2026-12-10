@@ -1,36 +1,26 @@
 ﻿@page "/"
-@using systemudvikling.Services;
-@using systemudvikling.Models;
+
 @using Microsoft.AspNetCore.Components.Authorization
-@using System.Security.Claims
-@inject IIngredientService IIngredientService;
-@inject IOrderService OrderService
 
 <PageTitle>Home</PageTitle>
 
-<h1>Welcome to Himmelbar!</h1>
+<section aria-labelledby="home-heading" class="isolate grid min-h-[calc(100dvh_-_9.5rem_-_env(safe-area-inset-bottom,0px))] place-items-center text-white lg:min-h-[calc(100dvh_-_68px_-_3rem)]">
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-zinc-800">
+        <div class="absolute -inset-5 bg-[url(/assets/images/himmelbar.png)] bg-cover [background-position:40%_center] blur-[6px] sm:bg-center"></div>
+        <div class="absolute inset-0 bg-zinc-900/40"></div>
+    </div>
 
+    <div class="box-border w-full max-w-lg rounded-2xl bg-zinc-800/90 px-5 py-7 text-center shadow-xl shadow-black/25 sm:px-8 sm:py-9">
+        <h1 id="home-heading" class="m-0 mb-6 text-3xl font-semibold sm:text-4xl">Welcome to Himmelbar!</h1>
 
+        <nav aria-label="Home actions" class="flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <NavLink href="/menu" data-enhance-nav="false" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-solid border-white bg-white px-5 font-semibold text-zinc-900! no-underline hover:bg-zinc-100 sm:min-w-32">Menu</NavLink>
 
-@if (ingredients is null || ingredients.Count == 0)
-{
-    <p>bobbobbob ikke?</p>
-}
-else
-{
-    <ul>
-        @foreach (Ingredient i in ingredients)
-        {
-            <li>@i.Id – @i.Name – @i.Amount (unit_id @i.UnitId) – alkohol: @i.ContainsAlcohol</li>
-        }
-    </ul>
-}
-
-@code {
-    private List<Ingredient>? ingredients;
-
-    protected override async Task OnInitializedAsync()
-    {
-        ingredients = await IIngredientService.GetAll();
-    }
-}
+            <AuthorizeView>
+                <NotAuthorized>
+                    <NavLink href="/login" data-enhance-nav="false" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-solid border-white/60 bg-white/10 px-5 font-semibold text-white! no-underline hover:bg-white/20 sm:min-w-32">Log in</NavLink>
+                </NotAuthorized>
+            </AuthorizeView>
+        </nav>
+    </div>
+</section>

@@ -1,4 +1,4 @@
-﻿@page "/ordreoversigt"
+﻿@page "/overview/orders"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @using System.Globalization
@@ -13,7 +13,10 @@
 <StatusConfirmationModal @ref="statusConfirmationModal" />
 
 <section aria-labelledby="orders-heading" class="mx-auto w-full max-w-xl py-4 sm:py-6">
-    <h1 id="orders-heading" class="m-0 mb-6 text-2xl font-semibold text-slate-900 sm:text-3xl">Orders</h1>
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 id="orders-heading" class="m-0 text-2xl font-semibold text-slate-900 sm:text-3xl">Orders</h1>
+        <NavLink href="/overview/inventory" data-enhance-nav="false" class="inline-flex min-h-11 items-center rounded-lg border border-solid border-zinc-400 bg-white px-4 text-sm font-semibold text-zinc-800! no-underline hover:bg-zinc-100">Inventory</NavLink>
+    </div>
 
     @if (orders is null)
     {

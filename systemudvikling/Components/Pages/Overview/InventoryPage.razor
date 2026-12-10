@@ -1,0 +1,64 @@
+﻿@page "/overview/inventory"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using systemudvikling.Models
+@using systemudvikling.Services
+@attribute [Authorize(Roles = "admin,worker")]
+@inject IIngredientService IngredientService
+
+<PageTitle>Inventory</PageTitle>
+
+<section aria-labelledby="inventory-heading" class="mx-auto w-full max-w-xl py-4 sm:py-6">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 id="inventory-heading" class="m-0 text-2xl font-semibold text-slate-900 sm:text-3xl">Inventory</h1>
+        <NavLink href="/overview/orders" data-enhance-nav="false" class="inline-flex min-h-11 items-center rounded-lg border border-solid border-zinc-400 bg-white px-4 text-sm font-semibold text-zinc-800! no-underline hover:bg-zinc-100">Orders</NavLink>
+    </div>
+
+    @if (ingredients is null)
+    {
+        <p>Loading inventory…</p>
+    }
+    else if (ingredients.Count == 0)
+    {
+        <p>No ingredients.</p>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 gap-4">
+            @foreach (Ingredient ingredient in ingredients)
+            {
+                <article class="rounded-xl border border-solid border-slate-300 bg-white p-5 text-slate-900 [overflow-wrap:anywhere]">
+                    <h2 class="m-0 text-lg font-semibold">@ingredient.Name</h2>
+                    <dl class="m-0 mt-4 grid gap-2 text-sm sm:grid-cols-2">
+                        <div>
+                            <dt class="font-semibold">Stock</dt>
+                            <dd class="m-0 mt-1">@ingredient.Amount (unit #@ingredient.UnitId)</dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold">Contains alcohol</dt>
+                            <dd class="m-0 mt-1">
+                                @if (ingredient.ContainsAlcohol)
+                                {
+                                    <span>Yes</span>
+                                }
+                                else
+                                {
+                                    <span>No</span>
+                                }
+                            </dd>
+                        </div>
+                    </dl>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private List<Ingredient>? ingredients;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ingredients = await IngredientService.GetAll();
+    }
+}
