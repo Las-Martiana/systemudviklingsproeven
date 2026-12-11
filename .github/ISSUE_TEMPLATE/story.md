@@ -6,7 +6,11 @@ labels: ""
 assignees: ""
 ---
 
-## Beskrivelse
+## Story Description
+
+## Requirements
+<!-- The requirement(s) this story must fulfil, e.g. `7F`, `24a`. -->
+- 
 
 ## Accept Criteria
 - [ ] 

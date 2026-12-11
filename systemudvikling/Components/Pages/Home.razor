@@ -21,16 +21,21 @@ else
     <ul>
         @foreach (Ingredient i in ingredients)
         {
-            <li>@i.Id – @i.Name – @i.Amount (unit_id @i.UnitId) – alkohol: @i.ContainsAlcohol</li>
+            <li>@i.Id – @i.Name – @stock[i.Id] (unit_id @i.UnitId) – alkohol: @i.ContainsAlcohol</li>
         }
     </ul>
 }
 
 @code {
     private List<Ingredient>? ingredients;
+    private Dictionary<int, int> stock = new();
 
     protected override async Task OnInitializedAsync()
     {
-        ingredients = await IIngredientService.GetAll();
+        ingredients = await IIngredientService.GetAllAsync();
+        foreach (Ingredient i in ingredients)
+        {
+            stock[i.Id] = await i.GetStock();
+        }
     }
 }

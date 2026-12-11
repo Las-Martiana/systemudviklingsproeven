@@ -59,7 +59,7 @@ namespace systemudvikling.Repositories
 
                 if (!reader.IsDBNull(ingredientIdColumn))
                 {
-                    Ingredient ingredient = new Ingredient
+                    Product.ProductIngredient ingredient = new Product.ProductIngredient
                     {
                         Id = reader.GetInt32(ingredientIdColumn),
                         ContainsAlcohol = reader.GetBoolean(containsAlcoholColumn)

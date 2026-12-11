@@ -1,25 +1,56 @@
 ﻿using systemudvikling.Models;
-using systemudvikling.Repositories;
 
 namespace systemudvikling.Services
 {
+    /// <summary>
+    /// Service definer sin eget interface til klienter.
+    /// </summary>
+    public interface IIngredientService
+    {
+        Task<List<Ingredient>> GetAllAsync();
+    }
+    /// <summary>
+    /// Service definer selv hvilken data et repository skal kunne servere til den.
+    /// </summary>
+    public interface IIngredientRepository
+    {
+        Task<List<IngredientRecord>> GetAllAsync();
+    }
+    /// <summary>
+    /// Service definer selv hvilken datatype den har brug for at modtage.
+    /// </summary>
+    /// <param name="Id"></param>
+    /// <param name="Name"></param>
+    /// <param name="UnitId"></param>
+    /// <param name="ContainsAlcohol"></param>
+    /// <param name="Store"></param>
+    public record IngredientRecord(int Id, string Name, int UnitId, bool ContainsAlcohol, IStockStore Store);
 
-	public interface IIngredientService
-	{
-		Task<List<Ingredient>> GetAll();
-	}
-	public class IngredientService : IIngredientService
-	{
-		private readonly IIngredientRepository _repo;
+    public class IngredientService : IIngredientService
+    {
+        private readonly IIngredientRepository _repo;
 
-		public IngredientService(IIngredientRepository repo)
-		{
-			_repo = repo;
-		}
+        public IngredientService(IIngredientRepository repo)
+        {
+            _repo = repo;
+        }
 
-		public async Task<List<Ingredient>> GetAll()
-		{
-			return await _repo.GetAll();
-		}
-	}
+        public async Task<List<Ingredient>> GetAllAsync()
+        {
+            List<IngredientRecord> data = await _repo.GetAllAsync();
+            List<Ingredient> allIngredients = new();
+
+            foreach (IngredientRecord dto in data)
+            {
+                allIngredients.Add(new Ingredient(
+                    dto.Id,
+                    dto.Name,
+                    dto.UnitId,
+                    dto.ContainsAlcohol,
+                    dto.Store));
+            }
+
+            return allIngredients;
+        }
+    }
 }
