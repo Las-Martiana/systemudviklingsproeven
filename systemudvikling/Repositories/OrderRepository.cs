@@ -346,6 +346,31 @@ namespace systemudvikling.Repositories
                 await productCommand.ExecuteNonQueryAsync();
             }
 
+            using MySqlCommand stockCommand = connection.CreateCommand();
+            stockCommand.Transaction = transaction;
+            stockCommand.CommandText = @"
+				UPDATE ingredients AS i
+				JOIN product_ingredients AS pi ON pi.ingredient_id = i.id
+				SET i.amount = i.amount - pi.ingredient_amount
+				WHERE pi.product_id = @productId;
+			";
+            MySqlParameter stockProductIdParameter = stockCommand.Parameters.Add("@productId", MySqlDbType.Int32);
+
+            foreach (int productId in orderProductIds)
+            {
+                stockProductIdParameter.Value = productId;
+                await stockCommand.ExecuteNonQueryAsync();
+            }
+
+            using MySqlCommand checkCommand = connection.CreateCommand();
+            checkCommand.Transaction = transaction;
+            checkCommand.CommandText = "SELECT COUNT(*) FROM ingredients WHERE amount < 0;";
+            if (Convert.ToInt32(await checkCommand.ExecuteScalarAsync()) > 0)
+            {
+                await transaction.RollbackAsync();
+                throw new InvalidOperationException("En eller flere varer er udsolgt.");
+            }
+
             await transaction.CommitAsync();
             return orderId;
         }

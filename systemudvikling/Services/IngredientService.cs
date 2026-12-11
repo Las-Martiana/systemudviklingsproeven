@@ -37,7 +37,7 @@ namespace systemudvikling.Services
 
         public async Task<List<Ingredient>> GetAllAsync()
         {
-            List<IngredientRecord> data = await _repo.GetAll();
+            List<IngredientRecord> data = await _repo.GetAllAsync();
             List<Ingredient> allIngredients = new();
 
             foreach (IngredientRecord dto in data)
