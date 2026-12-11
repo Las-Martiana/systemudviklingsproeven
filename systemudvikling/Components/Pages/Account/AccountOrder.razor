@@ -8,19 +8,19 @@
 @inject IOrderService OrderService;
 @attribute [Authorize]
 
-<PageTitle>Ordredetaljer</PageTitle>
+<PageTitle>Order details</PageTitle>
 
 <section class="w-full max-w-3xl py-4 sm:py-6">
     @if (order is null)
     {
-        <h1 class="m-0 mb-4 text-2xl">Ordre</h1>
-        <p>Ordren er ikke tilgængelig.</p>
+        <h1 class="m-0 mb-4 text-2xl">Orders</h1>
+        <p>The order is not available</p>
     }
     else
     {
         long totalPrice = 0;
 
-        <h1 class="m-0 mb-6 text-2xl font-semibold">Ordre nummer: @order.Id</h1>
+        <h1 class="m-0 mb-6 text-2xl font-semibold">Order number: @order.Id</h1>
 
         <div class="rounded-xl border border-solid bg-white p-5">
             <dl class="m-0 grid gap-4 sm:grid-cols-2">
@@ -29,7 +29,7 @@
                     <dd class="m-0 mt-1">
                         @if (string.IsNullOrWhiteSpace(order.StatusName))
                         {
-                            <span>Ukendt</span>
+                            <span>Unknown</span>
                         }
                         else
                         {
@@ -38,20 +38,20 @@
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-lg font-semibold">Betaling</dt>
+                    <dt class="text-lg font-semibold">Payment</dt>
                     <dd class="m-0 mt-1">
                         @if (order.Paid)
                         {
-                            <span>Betalt</span>
+                            <span>Paid</span>
                         }
                         else
                         {
-                            <span>Ikke betalt</span>
+                            <span>Unpaid</span>
                         }
                     </dd>
                 </div>
                 <div class="sm:col-span-2">
-                    <dt class="text-lg font-semibold">Bord</dt>
+                    <dt class="text-lg font-semibold">Table</dt>
                     <dd class="m-0 mt-1">
                         @if (order.TableNumber is int tableNumber)
                         {
@@ -59,24 +59,24 @@
                         }
                         else
                         {
-                            <span>Intet bord</span>
+                            <span>No table selected</span>
                         }
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-lg font-semibold">Oprettet</dt>
+                    <dt class="text-lg font-semibold">Created</dt>
                     <dd class="m-0 mt-1">@order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</dd>
                 </div>
                 <div>
-                    <dt class="text-lg font-semibold">Sidst opdateret</dt>
+                    <dt class="text-lg font-semibold">Last updated</dt>
                     <dd class="m-0 mt-1">@order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</dd>
                 </div>
             </dl>
 
-            <h2 class="mt-6 mb-2 text-lg font-semibold">Produkter</h2>
+            <h2 class="mt-6 mb-2 text-lg font-semibold">Products</h2>
             @if (order.Products.Count == 0)
             {
-                <p class="m-0">ingen produkter</p>
+                <p class="m-0">No Products</p>
             }
             else
             {

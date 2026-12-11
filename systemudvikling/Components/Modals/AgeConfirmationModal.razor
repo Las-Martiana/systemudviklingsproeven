@@ -5,11 +5,11 @@
     <div class="age-confirmation-overlay">
         <section class="age-confirmation" role="dialog" aria-modal="true" aria-label="Aldersbekræftelse" @onkeydown="HandleKeyDown">
             <span class="focus-guard" tabindex="0" @onfocus="FocusConfirmAsync"></span>
-            <h2>Er du 18 år eller derover?</h2>
+            <h2>Are you 18 or older?</h2>
 
             <div class="age-confirmation-actions">
-                <button type="button" @ref="cancelButton" @onclick="Cancel">Nej</button>
-                <button type="button" class="confirm-button" @ref="confirmButton" @onclick="Confirm">Ja</button>
+                <button type="button" @ref="cancelButton" @onclick="Cancel">No</button>
+                <button type="button" class="confirm-button" @ref="confirmButton" @onclick="Confirm">Yes</button>
             </div>
             <span class="focus-guard" tabindex="0" @onfocus="FocusCancelAsync"></span>
         </section>

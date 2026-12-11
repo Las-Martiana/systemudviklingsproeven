@@ -8,7 +8,7 @@
 @attribute [Authorize(Roles = "admin,worker")]
 @inject IOrderService orderService
 
-<h3>OrderView</h3>
+<h3>Order View</h3>
 
 <StatusConfirmationModal @ref="statusConfirmationModal" />
 
@@ -35,14 +35,14 @@ else
                     }
                     else
                     {
-                        <p>Intet bord</p>
+                        <p>No table</p>
                     }
                     @if (order.TableIsOutdoor is bool isOutdoor)
                     {
                         <p>@(isOutdoor ? "Outdoor" : "Indoor")</p>
                     }
-                    <p>Oprettet @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
-                    <p>Sidst opdateret @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                    <p>Created @order.CreatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
+                    <p>Last updated @order.UpdatedAt.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)</p>
                 </div>
                 <ul>
                     @foreach (Product product in order.Products)

@@ -96,7 +96,7 @@ namespace systemudvikling.Services
 
             if (soldOut.Count > 0)
             {
-                throw new InvalidOperationException($"En eller flere af disse varer er udsolgt: {string.Join(", ", soldOut)}");
+                throw new InvalidOperationException($"One or more of the following products are out of stock: {string.Join(", ", soldOut)} Please unselect the out-of-stock products from your order to continue");
             }
         }
 
