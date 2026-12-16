@@ -31,14 +31,36 @@
         else
         {
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div role="group" aria-label="Product categories" class="col-span-full flex flex-wrap gap-2">
+                    @foreach ((int? categoryId, string categoryName) in categoryFilters)
+                    {
+                        void SelectCategory()
+                        {
+                            selectedCategoryId = categoryId;
+                        }
+
+                        string isSelected = (selectedCategoryId == categoryId).ToString().ToLowerInvariant();
+                        <button type="button" aria-pressed="@isSelected" @onclick="SelectCategory"
+                                class="min-h-11 cursor-pointer rounded-lg border border-solid border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:border-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 aria-pressed:border-slate-900 aria-pressed:bg-slate-900 aria-pressed:text-white [font-family:inherit]">
+                            @categoryName
+                        </button>
+                    }
+                </div>
+
                 @foreach (Product product in products)
                 {
+                    if (selectedCategoryId.HasValue && product.ProductCategoryId != selectedCategoryId.Value)
+                    {
+                        continue;
+                    }
+
                     void SelectProduct()
                     {
                         selectedProducts.Add(product);
+                        UpdateStockFeedbackAfterCartChange(product.Id);
                     }
 
-                    <article class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-solid border-slate-300 bg-white text-slate-900 [overflow-wrap:anywhere]">
+                    <article @key="product.Id" class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-solid border-slate-300 bg-white text-slate-900 [overflow-wrap:anywhere]">
                         <img src="@GetProductImageUrl(product)" alt="" loading="lazy" decoding="async" class="block aspect-video w-full shrink-0 border-0 border-b border-solid border-slate-200 object-cover [&[src$='/missing-photo.jpg']]:object-contain" />
 
                         <div class="flex flex-1 flex-col gap-3 p-5">
@@ -47,7 +69,13 @@
                             {
                                 <p class="m-0 text-sm text-slate-700">@product.Description</p>
                             }
-                            <p class="m-0 text-xs text-slate-600">ID @product.Id · Category @product.ProductCategoryId</p>
+                            <p class="m-0 text-xs text-slate-600">
+                                ID @product.Id
+                                @if (!string.IsNullOrWhiteSpace(product.ProductCategoryName))
+                                {
+                                    <span>· @product.ProductCategoryName</span>
+                                }
+                            </p>
 
                             <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
                                 <span class="whitespace-nowrap font-semibold tabular-nums">@product.Price kr</span>
@@ -96,6 +124,7 @@
                                     if (productIndex < selectedProducts.Count && selectedProducts[productIndex] == product)
                                     {
                                         selectedProducts.RemoveAt(productIndex);
+                                        UpdateStockFeedbackAfterCartChange(product.Id);
                                         if (selectedProducts.Count == 0)
                                         {
                                             isCartOpen = false;
@@ -106,6 +135,17 @@
                                 <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-solid border-slate-200 p-3 text-sm">
                                     <span class="font-semibold [overflow-wrap:anywhere]">@product.Name</span>
                                     <span class="whitespace-nowrap tabular-nums">@product.Price kr</span>
+                                    @if (stockShortages.TryGetValue(product.Id, out StockShortage shortage))
+                                    {
+                                        <p class="col-span-full m-0 font-semibold text-red-700">
+                                            @(shortage switch
+                                            {
+                                                StockShortage.SoldOut => "Sold out",
+                                                StockShortage.SelectedQuantity => "Not enough in stock for the selected quantity",
+                                                _ => "Not enough stock for the selected products"
+                                            })
+                                        </p>
+                                    }
                                     <button type="button" class="min-h-11 cursor-pointer justify-self-start rounded-lg border border-solid border-slate-300 bg-white px-3 text-sm text-slate-900 hover:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 [font-family:inherit]" disabled="@isSubmitting" @onclick="DeselectProduct">Unselect</button>
                                 </li>
                             }
@@ -146,6 +186,16 @@
                         {
                             <p role="alert" class="m-0 mt-3 text-sm text-red-700 shrink-0">@orderError</p>
                         }
+                        @if (stockShortages.Count > 0)
+                        {
+                            <p role="alert" class="m-0 mt-3 text-sm text-red-700 shrink-0">
+                                @if (sharedIngredientNames.Count > 0)
+                                {
+                                    <span class="block">Not enough stock for all selected products using @string.Join(", ", sharedIngredientNames).</span>
+                                }
+                                Unselect items from the marked products and try again.
+                            </p>
+                        }
                     }
                 </section>
             </div>
@@ -166,10 +216,14 @@
     private string? TableQuery { get; set; }
 
     private List<Product>? products;
+    private readonly List<(int? Id, string Name)> categoryFilters = new() { (null, "All") };
+    private int? selectedCategoryId;
     private readonly List<Product> selectedProducts = new List<Product>();
     private bool isCartOpen;
     private bool isSubmitting;
     private string? orderError;
+    private Dictionary<int, StockShortage> stockShortages = new();
+    private IReadOnlyCollection<string> sharedIngredientNames = [];
 
     private List<Table>? tables;
     private int? selectedTableId;
@@ -179,6 +233,16 @@
     protected override async Task OnInitializedAsync()
     {
         products = await ProductService.GetAllProductsAsync();
+
+        HashSet<int> categoryIds = new();
+        foreach (Product product in products)
+        {
+            if (!string.IsNullOrWhiteSpace(product.ProductCategoryName) && categoryIds.Add(product.ProductCategoryId))
+            {
+                categoryFilters.Add((product.ProductCategoryId, product.ProductCategoryName));
+            }
+        }
+
         tables = await OrderService.GetAllTables();
     }
 
@@ -243,6 +307,29 @@
         isCartOpen = false;
     }
 
+    private void UpdateStockFeedbackAfterCartChange(int productId)
+    {
+        if (stockShortages.TryGetValue(productId, out StockShortage shortage) &&
+            (shortage == StockShortage.SelectedQuantity || !selectedProducts.Any(product => product.Id == productId)))
+        {
+            stockShortages.Remove(productId);
+        }
+
+        if (sharedIngredientNames.Count > 0)
+        {
+            int[] sharedProductIds = stockShortages
+                .Where(product => product.Value == StockShortage.SharedIngredient)
+                .Select(product => product.Key)
+                .ToArray();
+            foreach (int sharedProductId in sharedProductIds)
+            {
+                stockShortages.Remove(sharedProductId);
+            }
+
+            sharedIngredientNames = [];
+        }
+    }
+
     private async Task PlaceOrderAsync()
     {
         if (isSubmitting || selectedProducts.Count == 0)
@@ -266,6 +353,8 @@
 
         isSubmitting = true;
         orderError = null;
+        stockShortages.Clear();
+        sharedIngredientNames = [];
 
         List<int> productIds = new List<int>();
         bool containsAlcohol = false;
@@ -304,21 +393,18 @@
             }
 
 
-            await OrderService.CheckForSoldOut(productIds);
-
             int orderId = await OrderService.CreateOrder(userId, tableId, productIds);
             selectedProducts.Clear();
             isCartOpen = false;
             Navigation.NavigateTo($"/account/orders/{orderId}");
         }
-       
-        catch (InvalidOperationException ex)
+        catch (InsufficientStockException ex)
         {
-            orderError = ex.Message;
+            stockShortages = new(ex.Products);
+            sharedIngredientNames = ex.SharedIngredientNames;
+            isCartOpen = true;
         }
-        
-
-        catch (DbException)
+        catch (Exception ex) when (ex is InvalidOperationException or DbException)
         {
             orderError = "The order could not be saved";
         }

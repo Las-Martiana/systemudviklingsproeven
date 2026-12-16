@@ -12,7 +12,6 @@ namespace systemudvikling.Services
         Task<List<Table>> GetAllTables();
         Task<List<OrderStatus>> GetAllOrderStatuses();
         Task UpdateStatus(int id, OrderStatus status);
-        Task CheckForSoldOut(List<int> productIds);
 
     }
 
@@ -60,44 +59,6 @@ namespace systemudvikling.Services
         public Task UpdateStatus(int id, OrderStatus status)
         {
             return _orderRepository.UpdateStatus(id, status);
-        }
-
-        public async Task CheckForSoldOut(List<int> productIds)
-        {
-            int[] orderProductIds = productIds.ToArray();
-            List<string> soldOut = new();
-
-            foreach (int productId in orderProductIds)
-            {
-                int count = 0;
-                foreach (int id in orderProductIds)
-                {
-                    if (id == productId)
-                    {
-                        count++;
-                    }
-                }
-
-                var rows = await _orderRepository.GetSoldOutDataByProductId(productId);
-
-                foreach (var row in rows)
-                {
-                    int pid = row.ProductId;
-                    string name = row.ProductName;
-                    int stock = row.Stock;
-                    int needed = row.IngredientAmount * count;
-
-                    if (orderProductIds.Contains(pid) && stock < needed && !soldOut.Contains(name))
-                    {
-                        soldOut.Add(name);
-                    }
-                }
-            }
-
-            if (soldOut.Count > 0)
-            {
-                throw new InvalidOperationException($"One or more of the following products are out of stock: {string.Join(", ", soldOut)} Please unselect the out-of-stock products from your order to continue");
-            }
         }
 
     }

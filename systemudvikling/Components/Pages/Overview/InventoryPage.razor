@@ -14,25 +14,25 @@
         <NavLink href="/overview/orders" data-enhance-nav="false" class="inline-flex min-h-11 items-center rounded-lg border border-solid border-zinc-400 bg-white px-4 text-sm font-semibold text-zinc-800! no-underline hover:bg-zinc-100">Orders</NavLink>
     </div>
 
-    @if (ingredients is null)
+    @if (inventory is null)
     {
         <p>Loading inventory…</p>
     }
-    else if (ingredients.Count == 0)
+    else if (inventory.Count == 0)
     {
         <p>No ingredients.</p>
     }
     else
     {
         <div class="grid grid-cols-1 gap-4">
-            @foreach (Ingredient ingredient in ingredients)
+            @foreach ((Ingredient ingredient, decimal stock) in inventory)
             {
                 <article class="rounded-xl border border-solid border-slate-300 bg-white p-5 text-slate-900 [overflow-wrap:anywhere]">
                     <h2 class="m-0 text-lg font-semibold">@ingredient.Name</h2>
                     <dl class="m-0 mt-4 grid gap-2 text-sm sm:grid-cols-2">
                         <div>
                             <dt class="font-semibold">Stock</dt>
-                            <dd class="m-0 mt-1">@ingredient.Amount (unit #@ingredient.UnitId)</dd>
+                            <dd class="m-0 mt-1">@stock.ToString("0.######") @ingredient.UnitLabel</dd>
                         </div>
                         <div>
                             <dt class="font-semibold">Contains alcohol</dt>
@@ -55,10 +55,19 @@
 </section>
 
 @code {
-    private List<Ingredient>? ingredients;
+    private List<(Ingredient Ingredient, decimal Stock)>? inventory;
 
     protected override async Task OnInitializedAsync()
     {
-        ingredients = await IngredientService.GetAll();
+        List<Ingredient> ingredients = await IngredientService.GetAllAsync();
+        List<(Ingredient Ingredient, decimal Stock)> entries = new();
+
+        foreach (Ingredient ingredient in ingredients)
+        {
+            decimal stock = await ingredient.GetStock();
+            entries.Add((ingredient, stock));
+        }
+
+        inventory = entries;
     }
 }
