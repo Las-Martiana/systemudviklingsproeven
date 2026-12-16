@@ -26,9 +26,11 @@ namespace systemudvikling.Repositories
             await connection.OpenAsync();
 
             const string sql = """
-            SELECT p.id, p.name, p.description, p.price, p.product_category_id,
+            SELECT p.id, p.name, p.description, p.price, p.product_category_id, p.image_url,
+                   pc.name AS product_category_name,
                    i.id AS ingredient_id, i.name AS ingredient_name, i.contains_alcohol
             FROM products AS p
+            LEFT JOIN product_categories AS pc ON pc.id = p.product_category_id
             LEFT JOIN product_ingredients AS pi ON pi.product_id = p.id
             LEFT JOIN ingredients AS i ON i.id = pi.ingredient_id
             ORDER BY p.id;
@@ -37,6 +39,9 @@ namespace systemudvikling.Repositories
             await using MySqlCommand command = new(sql, connection);
             await using MySqlDataReader reader = await command.ExecuteReaderAsync();
 
+            int categoryIdColumn = reader.GetOrdinal("product_category_id");
+            int categoryNameColumn = reader.GetOrdinal("product_category_name");
+            int imageUrlColumn = reader.GetOrdinal("image_url");
             int ingredientIdColumn = reader.GetOrdinal("ingredient_id");
             int ingredientNameColumn = reader.GetOrdinal("ingredient_name");
             int containsAlcoholColumn = reader.GetOrdinal("contains_alcohol");
@@ -51,9 +56,21 @@ namespace systemudvikling.Repositories
                         Id = productId,
                         Name = reader.GetString("name"),
                         Description = reader.GetString("description"),
-                        Price = reader.GetInt32("price"),
-                        ProductCategoryId = reader.GetInt32("product_category_id")
+                        Price = reader.GetInt32("price")
                     };
+                    if (!reader.IsDBNull(categoryIdColumn))
+                    {
+                        product.ProductCategoryId = reader.GetInt32(categoryIdColumn);
+                    }
+                    if (!reader.IsDBNull(categoryNameColumn))
+                    {
+                        product.ProductCategoryName = reader.GetString(categoryNameColumn);
+                    }
+                    if (!reader.IsDBNull(imageUrlColumn))
+                    {
+                        product.ImageUrl = reader.GetString(imageUrlColumn);
+                    }
+
                     products.Add(product);
                 }
 

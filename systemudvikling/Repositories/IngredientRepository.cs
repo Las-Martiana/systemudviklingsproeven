@@ -23,26 +23,42 @@ public class IngredientRepository : IIngredientRepository, IStockStore
 
         using MySqlCommand command = connection.CreateCommand();
         command.CommandText = @"
-		    SELECT id, name, unit_id, contains_alcohol FROM ingredients;
-		";
+            SELECT i.id, i.name, i.unit_id, i.contains_alcohol,
+                NULLIF(CONCAT_WS(' / ', NULLIF(TRIM(u.name), ''), NULLIF(TRIM(u.shorthand), '')), '') AS unit_label
+            FROM ingredients AS i
+            LEFT JOIN ingredient_units AS u ON u.id = i.unit_id;
+        ";
 
         using MySqlDataReader reader = await command.ExecuteReaderAsync();
 
         while (await reader.ReadAsync())
         {
+            int? unitId = null;
+            if (!reader.IsDBNull(2))
+            {
+                unitId = reader.GetInt32(2);
+            }
+
+            string? unitLabel = null;
+            if (!reader.IsDBNull(4))
+            {
+                unitLabel = reader.GetString(4);
+            }
+
             record.Add(new IngredientRecord
             (
                 Id: reader.GetInt32(0),
                 Name: reader.GetString(1),
-                UnitId: reader.GetInt32(2),
+                UnitId: unitId,
                 ContainsAlcohol: reader.GetBoolean(3),
-                Store: this
+                Store: this,
+                UnitLabel: unitLabel
             ));
         }
         return record;
     }
 
-    public async Task<int> GetStock(int ingredientId)
+    public async Task<decimal> GetStock(int ingredientId)
     {
         using MySqlConnection connection = _connectionFactory.CreateConnection();
         await connection.OpenAsync();
@@ -54,7 +70,12 @@ public class IngredientRepository : IIngredientRepository, IStockStore
         command.Parameters.AddWithValue("@id", ingredientId);
 
         object? result = await command.ExecuteScalarAsync();
-        return Convert.ToInt32(result);
+        if (result is null || result is DBNull)
+        {
+            return 0m;
+        }
+
+        return Convert.ToDecimal(result);
     }
     public async Task<bool> Consume(int ingredientId, int amount)
     {

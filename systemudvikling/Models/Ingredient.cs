@@ -2,7 +2,7 @@
 {
     public interface IStockStore
     {
-        Task<int> GetStock(int ingredientId);
+        Task<decimal> GetStock(int ingredientId);
         Task<bool> Consume(int ingredientId, int amount);
     }
     public class Ingredient
@@ -10,11 +10,12 @@
         private readonly IStockStore _store;
         public int Id { get; init; }
         public string Name { get; set; }
-        public int UnitId { get; set; }
+        public int? UnitId { get; set; }
+        public string? UnitLabel { get; init; }
         public bool ContainsAlcohol { get; set; }
 
 
-        public Ingredient(int id, string name, int unitId, bool containsAlcohol, IStockStore store)
+        public Ingredient(int id, string name, int? unitId, bool containsAlcohol, IStockStore store)
         {
             Id = id;
             Name = name;
@@ -23,7 +24,7 @@
             _store = store;
         }
 
-        public async Task<int> GetStock()
+        public async Task<decimal> GetStock()
         {
             return await _store.GetStock(Id);
         }

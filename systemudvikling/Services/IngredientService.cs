@@ -24,7 +24,8 @@ namespace systemudvikling.Services
     /// <param name="UnitId"></param>
     /// <param name="ContainsAlcohol"></param>
     /// <param name="Store"></param>
-    public record IngredientRecord(int Id, string Name, int UnitId, bool ContainsAlcohol, IStockStore Store);
+    /// <param name="UnitLabel">Enhedens navn og forkortelse, når de er angivet.</param>
+    public record IngredientRecord(int Id, string Name, int? UnitId, bool ContainsAlcohol, IStockStore Store, string? UnitLabel);
 
     public class IngredientService : IIngredientService
     {
@@ -47,7 +48,10 @@ namespace systemudvikling.Services
                     dto.Name,
                     dto.UnitId,
                     dto.ContainsAlcohol,
-                    dto.Store));
+                    dto.Store)
+                {
+                    UnitLabel = dto.UnitLabel
+                });
             }
 
             return allIngredients;
